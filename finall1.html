@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>MATHEBOX PRO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#06000f">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;min-height:-webkit-fill-available;overflow:hidden;overscroll-behavior:none;}
+:root{
+  --c-bg:#06000f;
+  --c-neon1:#c700ff;
+  --c-neon2:#00d4ff;
+  --c-neon3:#ff6b00;
+  --c-neon4:#00ff9d;
+  --c-neon5:#ff2d6b;
+  --c-gold:#ffd700;
+  --c-text:#f0e8ff;
+  --c-muted:rgba(240,232,255,.5);
+  --r:16px;--r-sm:12px;
+  --st:max(env(safe-area-inset-top,8px),8px);
+  --sb:max(env(safe-area-inset-bottom,8px),8px);
+  --sl:max(env(safe-area-inset-left,10px),10px);
+  --sr:max(env(safe-area-inset-right,10px),10px);
+}
+body{position:fixed;inset:0;min-height:-webkit-fill-available;background:var(--c-bg);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;display:flex;justify-content:center;align-items:center;-webkit-transform:translateZ(0);transform:translateZ(0);}
+#particleCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.5;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(199,0,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(199,0,255,.05) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.orb{position:fixed;border-radius:50%;pointer-events:none;filter:blur(60px);z-index:0;}
+.orb1{width:min(360px,70vw);height:min(360px,70vw);top:-15%;left:-15%;background:radial-gradient(circle,rgba(199,0,255,.22),transparent 70%);}
+.orb2{width:min(280px,55vw);height:min(280px,55vw);bottom:-12%;right:-12%;background:radial-gradient(circle,rgba(0,212,255,.18),transparent 70%);}
+
+/* SCREEN */
+.screen{display:none;flex-direction:column;width:100%;height:100%;max-width:480px;padding:var(–st) var(–sr) var(–sb) var(–sl);position:relative;z-index:1;overflow:hidden;}
+.screen.active{display:flex;}
+/* PC hover */
+@media(hover:hover){
+.level-btn:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.icon-btn:hover{filter:brightness(1.15);}
+.btn:hover{filter:brightness(1.12);}
+.np-btn:hover{background:rgba(199,0,255,.2);border-color:var(–c-neon1);}
+.modal-btn:hover{filter:brightness(1.1);}
+}
+
+/* SPLASH */
+#splash{justify-content:center;align-items:center;gap:20px;}
+.splash-logo{text-align:center;}
+.splash-icon{font-size:clamp(3.5rem,13vw,5.5rem);display:block;animation:iconFloat 3s ease-in-out infinite;}
+@keyframes iconFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+.splash-title{font-size:clamp(2.5rem,9vw,4rem);font-weight:900;letter-spacing:5px;line-height:1;display:flex;justify-content:center;gap:0px;}.splash-title span{display:inline-block;}
+.splash-sub{font-size:.78rem;color:var(–c-muted);font-weight:600;letter-spacing:3px;text-transform:uppercase;margin-top:4px;}
+.splash-prog{width:min(240px,70vw);height:4px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-top:36px;}
+.splash-bar{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#c700ff,#00d4ff);transition:none;}
+.splash-txt{color:var(–c-muted);font-size:.72rem;font-weight:600;letter-spacing:2px;animation:blink 1s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+/* MENU */
+#menu{gap:clamp(7px,1.5vh,12px);}
+.menu-header{flex-shrink:0;text-align:center;}
+.logo-chip{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(90deg,rgba(199,0,255,.18),rgba(0,212,255,.18));border:1px solid rgba(199,0,255,.35);border-radius:99px;padding:3px 12px;font-size:.6rem;color:rgba(199,0,255,.9);font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;}
+.logo-main{font-size:clamp(2rem,7.5vw,3.2rem);font-weight:900;letter-spacing:5px;filter:drop-shadow(0 0 16px rgba(199,0,255,.4));line-height:1;display:flex;justify-content:center;}
+.logo-tagline{font-size:.74rem;color:#fff;font-weight:600;margin-top:2px;}
+.xp-section{flex-shrink:0;}
+.xp-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.xp-label{font-size:.65rem;color:#fff;font-weight:700;letter-spacing:1px;}
+.xp-lvl{font-size:.6rem;font-weight:800;padding:2px 9px;border-radius:99px;background:linear-gradient(90deg,var(–c-neon1),var(–c-neon2));color:#000;}
+.xp-bar-wrap{height:5px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden;}
+.xp-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(–c-neon1),var(–c-neon2));transition:width .8s ease;}
+.name-group{flex-shrink:0;position:relative;}
+.name-lbl{font-size:.62rem;color:#fff;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px;}
+.name-input{width:100%;padding:clamp(9px,2vh,13px) clamp(12px,3.5vw,18px);font-size:clamp(.85rem,2.3vw,.98rem);font-weight:700;background:rgba(199,0,255,.05);border:1.5px solid rgba(199,0,255,.22);border-radius:var(–r-sm);color:#fff;outline:none;font-family:inherit;-webkit-appearance:none;}
+.name-input:focus{border-color:var(–c-neon1);background:rgba(199,0,255,.1);}
+.name-input::placeholder{color:rgba(255,255,255,.45);}
+.name-ico{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;}
+.achieve-strip{flex-shrink:0;}
+.achieve-lbl{font-size:.62rem;color:#fff;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px;}
+.achieve-row{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;}
+.achieve-row::-webkit-scrollbar{display:none;}
+.achieve-badge{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 9px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);min-width:54px;}
+.achieve-badge.unlocked{border-color:var(–c-gold);background:rgba(255,215,0,.07);}
+.achieve-badge .ico{font-size:1.2rem;}
+.achieve-badge .aname{font-size:.5rem;font-weight:700;color:#fff;text-align:center;}
+.achieve-badge.unlocked .aname{color:var(–c-gold);}
+.levels-wrap{flex:1;display:flex;flex-direction:column;min-height:0;}
+.levels-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,1.5vw,10px);flex:1;min-height:0;}
+.level-btn{
+border:none;cursor:pointer;border-radius:var(–r);
+padding:clamp(12px,3vh,20px) clamp(8px,2vw,14px);
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+position:relative;overflow:hidden;
+font-family:inherit;
+/* Samsung fix: explicit min-height and touch-action */
+min-height:clamp(70px,14vh,100px);
+touch-action:manipulation;
+-webkit-touch-callout:none;
+cursor:pointer;
+}
+.level-btn::after{content:’’;position:absolute;inset:0;border-radius:inherit;border:1.5px solid rgba(255,255,255,.22);pointer-events:none;z-index:1;}
+.level-btn>*{position:relative;z-index:2;}
+.level-btn:active{transform:scale(.94)!important;filter:brightness(1.1);}
+.lv1{background:linear-gradient(145deg,#00b865,#006b3c);box-shadow:0 6px 20px rgba(0,184,101,.3);}
+.lv2{background:linear-gradient(145deg,#ff4b75,#b5002b);box-shadow:0 6px 20px rgba(255,75,117,.3);}
+.lv3{background:linear-gradient(145deg,#ff8c00,#a85200);box-shadow:0 6px 20px rgba(255,140,0,.3);}
+.lv4{background:linear-gradient(145deg,#0090ff,#0048b5);box-shadow:0 6px 20px rgba(0,144,255,.3);}
+.lv5{grid-column:span 2;background:linear-gradient(145deg,#9b00e8,#4b00b5,#0066cc);box-shadow:0 8px 26px rgba(155,0,232,.35);min-height:clamp(55px,10vh,76px);}
+.lv-emoji{font-size:clamp(1.5rem,5vw,2.2rem);display:block;}
+.lv-name{font-size:clamp(.76rem,2.1vw,.92rem);font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.4);}
+.lv-best{font-size:clamp(.5rem,1.2vw,.6rem);font-weight:700;padding:2px 7px;border-radius:99px;background:rgba(0,0,0,.25);color:rgba(255,255,255,.7);}
+.menu-bottom{display:grid;grid-template-columns:1fr 1fr;gap:clamp(5px,1.2vw,8px);flex-shrink:0;}
+.icon-btn{
+display:flex;align-items:center;justify-content:center;gap:6px;
+padding:clamp(11px,2.5vh,15px) 8px;
+border:none;cursor:pointer;border-radius:var(–r-sm);
+font-family:inherit;font-size:clamp(.73rem,2vw,.86rem);font-weight:700;
+min-height:44px;touch-action:manipulation;
+}
+.btn-trophy{background:linear-gradient(135deg,rgba(255,215,0,.14),rgba(255,140,0,.08));border:1.5px solid rgba(255,215,0,.32);color:var(–c-gold);}
+.btn-reset{background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.09);color:var(–c-muted);}
+.icon-btn:active{transform:scale(.93)!important;}
+
+/* GAME SCREEN */
+#game{gap:clamp(4px,1vh,7px);}
+.game-topbar{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.1);border-radius:var(–r-sm);padding:clamp(6px,1.3vh,10px) clamp(10px,2.5vw,16px);}
+.gmode-info{display:flex;align-items:center;gap:8px;}
+.gmode-emoji{font-size:clamp(1.2rem,3.5vw,1.6rem);}
+.gmode-name{font-size:clamp(.84rem,2.4vw,.98rem);font-weight:800;color:#fff;}
+.gmode-sub{font-size:.56rem;color:#fff;font-weight:600;letter-spacing:1px;}
+.pause-badge{display:none;align-items:center;gap:4px;background:rgba(255,215,0,.13);border:1px solid rgba(255,215,0,.38);color:var(–c-gold);padding:4px 9px;border-radius:99px;font-size:.58rem;font-weight:700;}
+.pause-badge.show{display:flex;}
+
+/* STATS - 3 cols */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(3px,.8vw,5px);flex-shrink:0;}
+.stat-card{border-radius:var(–r-sm);padding:clamp(5px,1.3vh,9px) clamp(3px,1vw,7px);text-align:center;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.45);position:relative;overflow:hidden;}
+.stat-card::after{content:’’;position:absolute;bottom:0;left:0;right:0;height:2px;}
+.stat-card:nth-child(1)::after{background:var(–c-neon4);}
+.stat-card:nth-child(2)::after{background:var(–c-neon1);}
+.stat-card:nth-child(3)::after{background:var(–c-neon2);}
+.stat-card:nth-child(4)::after{background:var(–c-gold);}
+.stat-card:nth-child(5)::after{background:var(–c-neon5);}
+.stat-card:nth-child(6)::after{background:var(–c-neon3);}
+.stat-lbl{font-size:clamp(.5rem,1.3vw,.63rem);color:#fff;font-weight:600;display:block;margin-bottom:1px;letter-spacing:.4px;}
+.stat-val{font-size:clamp(.85rem,2.6vw,1.1rem);font-weight:800;color:#fff;display:block;font-variant-numeric:tabular-nums;}
+.stat-val.warning{color:#ff6b6b;animation:pulse .7s infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+
+/* LIVES */
+.lives-row-wrap{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.1);border-radius:var(–r-sm);padding:clamp(4px,.9vh,7px) clamp(10px,2.5vw,14px);}
+.lives-row{display:flex;align-items:center;gap:clamp(8px,2.5vw,14px);}
+.heart{font-size:clamp(1.3rem,4.5vw,1.8rem);transition:all .3s;display:inline-block;}
+.heart.lost{opacity:.2;filter:grayscale(100%);}
+.streak-badge{display:none;align-items:center;gap:4px;background:linear-gradient(135deg,#ff6b00,#ff2d6b);color:#fff;padding:3px 10px;border-radius:99px;font-size:.7rem;font-weight:800;}
+.streak-badge.show{display:flex;animation:streakPulse .8s ease infinite;}
+@keyframes streakPulse{0%,100%{box-shadow:0 0 12px rgba(255,107,0,.4);}50%{box-shadow:0 0 24px rgba(255,107,0,.8);}}
+
+/* QUESTION CARD */
+.question-card{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;background:#fff;border-radius:var(–r);padding:clamp(10px,2vh,16px) clamp(12px,3vw,18px);position:relative;overflow:hidden;}
+.q-top-bar{position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(–c-neon1),var(–c-neon2),var(–c-neon4));}
+.q-type-badge{display:inline-flex;align-items:center;gap:4px;font-size:.62rem;font-weight:700;padding:3px 9px;border-radius:99px;margin-bottom:5px;}
+.q-type-hitung{background:rgba(59,130,246,.1);color:#3b82f6;border:1px solid rgba(59,130,246,.3);}
+.q-type-cerita{background:rgba(168,85,247,.1);color:#a855f7;border:1px solid rgba(168,85,247,.3);}
+.question-text{font-size:clamp(1.4rem,5vw,2.2rem);font-weight:800;color:#1a0a2e;text-align:center;line-height:1.2;display:flex;align-items:center;justify-content:center;min-height:clamp(42px,8.5vh,62px);margin-bottom:clamp(7px,1.8vh,12px);}
+.question-text.cerita{font-size:clamp(.78rem,2.1vw,.92rem);font-weight:600;color:#374151;text-align:left;line-height:1.7;padding:clamp(7px,1.8vh,11px);background:linear-gradient(135deg,#f5f3ff,#ede9fe);border-radius:10px;border-left:4px solid #a855f7;display:block;min-height:clamp(48px,10.5vh,72px);}
+.answer-zone{background:linear-gradient(135deg,#fff7ed,#fef3c7);border:2.5px solid #fbbf24;border-radius:12px;padding:clamp(7px,1.8vh,11px);text-align:center;transition:all .25s;}
+.answer-zone.correct{background:linear-gradient(135deg,#d1fae5,#a7f3d0);border-color:#10b981;}
+.answer-zone.wrong{background:linear-gradient(135deg,#fee2e2,#fecaca);border-color:#ef4444;animation:shake .35s ease;}
+.answer-display{min-height:clamp(36px,6.5vh,50px);font-size:clamp(1.3rem,4.8vw,1.9rem);font-weight:800;color:#78350f;display:flex;align-items:center;justify-content:center;letter-spacing:2px;}
+.answer-display.placeholder{color:rgba(120,53,15,.3);font-size:clamp(.95rem,2.8vw,1.2rem);font-weight:600;}
+.answer-display.cursor::after{content:’|’;animation:blink .6s infinite;color:#f59e0b;margin-left:1px;}
+.answer-zone.correct .answer-display{color:#065f46;}
+.answer-zone.wrong .answer-display{color:#7f1d1d;}
+
+/* GAME ACTIONS - Samsung fix: min-height 48px per button */
+.game-actions{flex-shrink:0;display:grid;grid-template-columns:1fr auto auto auto;gap:clamp(4px,1vw,7px);}
+.btn{
+padding:0 clamp(6px,1.5vw,12px);
+height:clamp(46px,6.5vh,56px);
+border:none;border-radius:var(–r-sm);
+font-size:clamp(.78rem,2.1vw,.92rem);font-weight:800;
+cursor:pointer;font-family:inherit;
+display:flex;align-items:center;justify-content:center;gap:5px;
+position:relative;overflow:hidden;letter-spacing:.4px;
+touch-action:manipulation;
+-webkit-tap-highlight-color:transparent;
+min-width:44px;
+}
+.btn-check{background:linear-gradient(135deg,#00b865,#007a40);color:#fff;box-shadow:0 4px 16px rgba(0,184,101,.35);}
+.btn-pause{background:rgba(180,120,0,.35);border:1.5px solid rgba(255,215,0,.6);color:var(–c-gold);width:clamp(46px,8vw,56px);}
+.btn-next{background:rgba(0,100,160,.35);border:1.5px solid rgba(0,212,255,.6);color:var(–c-neon2);width:clamp(46px,8vw,56px);}
+.btn-back-sm{background:rgba(40,40,60,.7);border:1.5px solid rgba(255,255,255,.25);color:#fff;width:clamp(46px,8vw,56px);}
+.btn:active{transform:scale(.91)!important;filter:brightness(1.15);}
+
+/* NUMPAD - Samsung fix: explicit min-height on buttons */
+.numpad-wrap{flex-shrink:0;}
+.numpad{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(4px,1vw,7px);}
+.np-btn{
+border:none;cursor:pointer;
+border-radius:10px;
+height:clamp(46px,7vh,60px);
+font-size:clamp(.95rem,3.2vw,1.25rem);font-weight:800;
+font-family:inherit;
+background:rgba(20,10,40,.9);
+border:1.5px solid rgba(255,255,255,.12);
+color:#fff;
+display:flex;align-items:center;justify-content:center;
+user-select:none;-webkit-user-select:none;
+touch-action:manipulation;
+-webkit-tap-highlight-color:transparent;
+/* Samsung: ensure button is touchable */
+position:relative;z-index:1;
+}
+.np-btn:active,.np-btn.pressed{transform:scale(.87);background:rgba(199,0,255,.22);border-color:var(–c-neon1);}
+.np-zero{grid-column:span 2;}
+.np-neg{background:rgba(120,50,0,.6);border-color:rgba(255,107,0,.7);color:var(–c-neon3);}
+.np-del{background:rgba(120,10,40,.6);border-color:rgba(255,45,107,.7);color:var(–c-neon5);}
+.np-dot{background:rgba(0,60,100,.6);border-color:rgba(0,212,255,.6);color:var(–c-neon2);}
+.np-enter{background:linear-gradient(135deg,#00b865,#007a40);border-color:#00b865;color:#fff;font-size:clamp(.7rem,2vw,.86rem);}
+
+/* PAUSE OVERLAY */
+.pause-overlay{position:fixed;inset:0;background:rgba(6,0,15,.94);display:none;align-items:center;justify-content:center;z-index:9000;flex-direction:column;gap:18px;}
+.pause-overlay.show{display:flex;}
+.pause-title{font-size:clamp(1.8rem,7vw,2.8rem);font-weight:900;letter-spacing:4px;background:linear-gradient(135deg,var(–c-gold),var(–c-neon3));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;}
+.pause-sub{color:#fff;font-size:.82rem;font-weight:600;}
+.pause-btns{display:flex;flex-direction:column;gap:9px;width:min(270px,80vw);}
+.pause-btn{
+padding:0 14px;height:52px;border:none;border-radius:14px;
+font-size:.96rem;font-weight:800;cursor:pointer;font-family:inherit;
+display:flex;align-items:center;justify-content:center;
+touch-action:manipulation;min-height:48px;
+}
+.pause-btn-resume{background:linear-gradient(135deg,var(–c-neon1),#7b00ff);color:#fff;}
+.pause-btn-quit{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.1);color:var(–c-muted);}
+.pause-btn:active{transform:scale(.95)!important;}
+
+/* FEEDBACK */
+.feedback-overlay{position:fixed;inset:0;background:rgba(6,0,15,.82);display:flex;align-items:center;justify-content:center;z-index:9999;opacity:0;pointer-events:none;transition:opacity .18s;}
+.feedback-overlay.show{opacity:1;pointer-events:all;}
+.feedback-box{padding:clamp(20px,5vw,36px) clamp(18px,4.5vw,32px);border-radius:22px;text-align:center;transform:scale(.5);transition:transform .28s cubic-bezier(.34,1.56,.64,1);min-width:clamp(170px,46vw,260px);position:relative;overflow:hidden;}
+.feedback-overlay.show .feedback-box{transform:scale(1);}
+.feedback-correct{background:linear-gradient(145deg,#0a2a1a,#0d3d1f);border:2px solid rgba(0,255,120,.28);}
+.feedback-wrong{background:linear-gradient(145deg,#2a0a0a,#3d0d0d);border:2px solid rgba(255,45,107,.28);}
+.feedback-icon{font-size:clamp(2.6rem,8.5vw,4rem);display:block;}
+.feedback-title{font-size:clamp(1.4rem,4.8vw,1.9rem);font-weight:900;letter-spacing:2px;margin-top:4px;}
+.feedback-correct .feedback-title{color:var(–c-neon4);}
+.feedback-wrong .feedback-title{color:var(–c-neon5);}
+.feedback-detail{font-size:clamp(.74rem,1.9vw,.88rem);color:rgba(255,255,255,.65);font-weight:600;margin-top:3px;}
+
+/* COMBO */
+.combo-text{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:clamp(1.8rem,7vw,3rem);font-weight:900;color:var(–c-gold);text-shadow:0 0 24px var(–c-gold);pointer-events:none;z-index:99999;animation:comboAnim .9s ease forwards;}
+@keyframes comboAnim{0%{opacity:0;transform:translate(-50%,-60%) scale(.5);}30%{opacity:1;transform:translate(-50%,-50%) scale(1.15);}70%{opacity:1;transform:translate(-50%,-50%) scale(1);}100%{opacity:0;transform:translate(-50%,-42%) scale(.8);}}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(6,0,15,.9);display:flex;align-items:center;justify-content:center;z-index:10000;opacity:0;pointer-events:none;transition:opacity .22s;padding:14px;}
+.modal-overlay.show{opacity:1;pointer-events:all;}
+.modal{background:linear-gradient(145deg,#160030,#220045);border:1px solid rgba(199,0,255,.45);padding:clamp(16px,4vw,28px);border-radius:20px;max-width:440px;width:100%;transform:scale(.82) translateY(18px);transition:transform .28s cubic-bezier(.34,1.56,.64,1);max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;}
+.modal::before{content:’’;display:block;height:3px;background:linear-gradient(90deg,var(–c-neon1),var(–c-neon2),var(–c-neon4));border-radius:3px;margin-bottom:14px;}
+.modal-overlay.show .modal{transform:scale(1) translateY(0);}
+.modal-title{font-size:clamp(1.05rem,3.2vw,1.4rem);font-weight:800;color:#fff;margin-bottom:10px;text-align:center;}
+.modal-message{font-size:clamp(.81rem,2vw,.93rem);color:#fff;margin-bottom:clamp(12px,3vw,20px);line-height:1.7;text-align:center;white-space:pre-line;}
+.modal-buttons{display:flex;gap:7px;flex-wrap:wrap;}
+.modal-btn{flex:1;min-width:88px;height:46px;border:none;border-radius:11px;font-size:clamp(.8rem,2vw,.92rem);font-weight:700;cursor:pointer;font-family:inherit;touch-action:manipulation;}
+.modal-btn.primary{background:linear-gradient(135deg,#d400ff,#7b00ff);color:#fff;font-weight:900;text-shadow:0 1px 6px rgba(0,0,0,.5);letter-spacing:.5px;}
+.modal-btn.secondary{background:rgba(40,20,70,.8);color:#fff;border:1px solid rgba(255,255,255,.25);}
+.modal-btn:active{transform:scale(.94)!important;}
+.summary-box{background:rgba(199,0,255,.06);border:1px solid rgba(199,0,255,.18);padding:clamp(11px,2.8vw,16px);border-radius:13px;margin-bottom:10px;}
+.summary-box h3{color:#e0aaff;font-size:clamp(.9rem,2.3vw,1.05rem);font-weight:800;margin-bottom:9px;text-align:center;}
+.summary-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;}
+.summary-stat{background:rgba(255,255,255,.04);padding:clamp(7px,1.8vw,11px) 5px;border-radius:9px;text-align:center;border:1px solid rgba(255,255,255,.06);}
+.summary-stat-label{font-size:clamp(.58rem,1.4vw,.68rem);color:#fff;font-weight:600;display:block;margin-bottom:2px;}
+.summary-stat-value{font-size:clamp(.92rem,2.5vw,1.2rem);font-weight:800;}
+.summary-stat-value.correct{color:var(–c-neon4);}
+.summary-stat-value.wrong{color:var(–c-neon5);}
+.summary-stat-value.total{color:var(–c-neon2);}
+.details-content{max-height:42vh;overflow-y:scroll;overflow-x:hidden;padding-right:4px;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(199,0,255,.5) transparent;position:relative;}
+.details-content::-webkit-scrollbar{width:4px;}
+.details-content::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:99px;}
+.details-content::-webkit-scrollbar-thumb{background:rgba(199,0,255,.55);border-radius:99px;}
+.details-scroll-hint{text-align:center;font-size:.6rem;color:rgba(255,255,255,.35);padding:4px 0 2px;letter-spacing:1px;animation:blink 1.5s infinite;}
+.answer-detail{background:rgba(255,255,255,.03);padding:clamp(7px,1.8vw,11px) clamp(8px,2vw,12px);border-radius:9px;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;border-left:3px solid rgba(255,255,255,.1);}
+.answer-detail.correct{border-left-color:var(–c-neon4);}
+.answer-detail.wrong{border-left-color:var(–c-neon5);}
+.answer-question{font-weight:600;color:var(–c-text);font-size:clamp(.7rem,1.7vw,.82rem);flex:1;margin-right:7px;line-height:1.4;}
+.answer-result{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.answer-time{font-size:clamp(.6rem,1.4vw,.7rem);color:#fff;font-weight:600;}
+.answer-status{font-size:clamp(.9rem,2.3vw,1.05rem);}
+.score-row{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);display:flex;justify-content:space-between;align-items:center;}
+.score-row:last-child{border-bottom:none;}
+.score-mode{font-size:.73rem;font-weight:700;color:var(–c-text);}
+.score-sub{font-size:.62rem;color:#fff;margin-top:2px;}
+.score-val{font-weight:700;color:var(–c-neon2);font-size:.8rem;}
+.score-detail-btn{background:linear-gradient(135deg,var(–c-neon1),#7b00ff);color:#fff;border:none;padding:4px 9px;border-radius:6px;font-size:.62rem;font-weight:700;cursor:pointer;margin-left:5px;font-family:inherit;touch-action:manipulation;}
+
+/* TOAST */
+.toast-container{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:10001;display:flex;flex-direction:column;gap:5px;max-width:min(86vw,310px);width:100%;pointer-events:none;}
+.toast{background:rgba(14,0,32,.94);border:1px solid rgba(199,0,255,.22);color:var(–c-text);padding:clamp(8px,2.2vw,12px) clamp(11px,2.8vw,16px);border-radius:11px;font-size:clamp(.73rem,1.9vw,.84rem);font-weight:700;display:flex;align-items:center;gap:7px;animation:toastSlide .28s cubic-bezier(.34,1.56,.64,1);}
+@keyframes toastSlide{from{opacity:0;transform:translateY(-8px) scale(.9);}to{opacity:1;transform:translateY(0) scale(1);}}
+.toast.warning{border-color:rgba(255,215,0,.28);}
+.toast.success{border-color:rgba(0,255,120,.28);}
+.toast.error{border-color:rgba(255,45,107,.28);}
+.xp-gain{position:fixed;pointer-events:none;z-index:99999;font-size:1.05rem;font-weight:800;color:var(–c-gold);animation:xpFloat 1.1s ease forwards;}
+@keyframes xpFloat{0%{opacity:1;transform:translateY(0);}100%{opacity:0;transform:translateY(-46px);}}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-7px);}75%{transform:translateX(7px);}}
+@keyframes heartLoss{0%{transform:scale(1);}50%{transform:scale(1.5) rotate(18deg);}100%{transform:scale(.2);opacity:.2;}}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(199,0,255,.28);border-radius:99px;}
+@media(min-width:900px){.screen{max-width:540px;}.question-text{font-size:2.4rem;}.answer-display{font-size:1.8rem;}.btn{font-size:.96rem;}.stat-val{font-size:1.15rem;}}
+@media(max-width:360px){.levels-grid{gap:4px;}.logo-main{font-size:1.8rem;}.stat-card{padding:4px 2px;}}
+@media(max-height:580px) and (orientation:landscape){.logo-chip{display:none;}.logo-main{font-size:1.6rem;}.xp-section{display:none;}.achieve-strip{display:none;}.name-input{padding:6px 11px;}.level-emoji{font-size:1.2rem;}}
+</style>
+
+</head>
+<body>
+<canvas id="particleCanvas"></canvas>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<!-- SPLASH -->
+
+<div class="screen active" id="splash">
+  <div class="splash-logo">
+    <span class="splash-icon">🧮</span>
+    <div class="splash-title">
+      <span style="color:#ff3cac;">M</span>
+      <span style="color:#e040fb;">A</span>
+      <span style="color:#c700ff;">T</span>
+      <span style="color:#9c27b0;">H</span>
+      <span style="color:#7986cb;">E</span>
+      <span style="color:#42a5f5;">B</span>
+      <span style="color:#00d4ff;">O</span>
+      <span style="color:#00bcd4;">X</span>
+    </div>
+    <div class="splash-sub">PRO EDITION</div>
+  </div>
+  <div class="splash-prog"><div class="splash-bar" id="splashBar"></div></div>
+  <div class="splash-txt">MEMUAT...</div>
+</div>
+
+<!-- MENU -->
+
+<div class="screen" id="menu">
+  <div class="menu-header">
+    <div class="logo-chip">⬡ Edisi Pro</div>
+    <div class="logo-main" style="display:flex;justify-content:center;gap:0;letter-spacing:5px;background:none;-webkit-text-fill-color:initial;">
+      <span style="color:#ff3cac;">M</span>
+      <span style="color:#e040fb;">A</span>
+      <span style="color:#c700ff;">T</span>
+      <span style="color:#9c27b0;">H</span>
+      <span style="color:#7986cb;">E</span>
+      <span style="color:#42a5f5;">B</span>
+      <span style="color:#00d4ff;">O</span>
+      <span style="color:#00bcd4;">X</span>
+    </div>
+    <div class="logo-tagline">⚡ Kuasai Matematika, Taklukkan Skor!</div>
+  </div>
+  <div class="xp-section">
+    <div class="xp-header">
+      <span class="xp-label">PROGRESS XP</span>
+      <span class="xp-lvl" id="xpLevelBadge">LV 1</span>
+    </div>
+    <div class="xp-bar-wrap"><div class="xp-bar-fill" id="xpBarFill" style="width:0%"></div></div>
+  </div>
+  <div class="name-group">
+    <div class="name-lbl">Nama Pemain</div>
+    <input class="name-input" id="nama" placeholder="Masukkan nama..." maxlength="20" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words">
+    <span class="name-ico">✏️</span>
+  </div>
+  <div class="achieve-strip">
+    <div class="achieve-lbl">Pencapaian</div>
+    <div class="achieve-row" id="achieveRow"></div>
+  </div>
+  <div class="levels-wrap">
+    <div class="levels-grid">
+      <button class="level-btn lv1" onclick="startGame(1)" type="button">
+        <span class="lv-emoji" style="font-size:clamp(2rem,6.5vw,2.8rem);font-weight:900;font-family:inherit;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.4);">+</span>
+        <div class="lv-name">Penjumlahan</div>
+        <div class="lv-best" id="best1">-</div>
+      </button>
+      <button class="level-btn lv2" onclick="startGame(2)" type="button">
+        <span class="lv-emoji" style="font-size:clamp(2rem,6.5vw,2.8rem);font-weight:900;font-family:inherit;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.4);">−</span>
+        <div class="lv-name">Pengurangan</div>
+        <div class="lv-best" id="best2">-</div>
+      </button>
+      <button class="level-btn lv3" onclick="startGame(3)" type="button">
+        <span class="lv-emoji" style="font-size:clamp(2rem,6.5vw,2.8rem);font-weight:900;font-family:inherit;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.4);">×</span>
+        <div class="lv-name">Perkalian</div>
+        <div class="lv-best" id="best3">-</div>
+      </button>
+      <button class="level-btn lv4" onclick="startGame(4)" type="button">
+        <span class="lv-emoji" style="font-size:clamp(2rem,6.5vw,2.8rem);font-weight:900;font-family:inherit;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.4);">÷</span>
+        <div class="lv-name">Pembagian</div>
+        <div class="lv-best" id="best4">-</div>
+      </button>
+      <button class="level-btn lv5" onclick="startGame(5)" type="button">
+        <span class="lv-emoji">🎯</span>
+        <div class="lv-name">Campuran Semua</div>
+        <div class="lv-best" id="best5">-</div>
+      </button>
+    </div>
+  </div>
+  <div class="menu-bottom">
+    <button class="icon-btn btn-trophy" onclick="showTopScoreModal()" type="button">🏆 Top Skor</button>
+    <button class="icon-btn btn-reset" onclick="resetTopScore()" type="button">🗑️ Reset</button>
+  </div>
+</div>
+
+<!-- GAME -->
+
+<div class="screen" id="game">
+  <div class="game-topbar">
+    <div class="gmode-info">
+      <span class="gmode-emoji" id="modeEmoji">🎯</span>
+      <div>
+        <div class="gmode-name" id="judul">Game</div>
+        <div class="gmode-sub">MATHEBOX PRO</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <button id="bgmToggleBtn" type="button" title="Musik" style="background:rgba(199,0,255,0.13);border:1.5px solid rgba(199,0,255,0.35);color:#c700ff;font-size:.85rem;padding:5px 9px;border-radius:99px;cursor:pointer;font-family:inherit;touch-action:manipulation;">🎵</button>
+      <div class="pause-badge" id="pauseBadge">⏸ PAUSE</div>
+    </div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><span class="stat-lbl">⏱ SISA</span><span class="stat-val" id="timeLeft">3:00</span></div>
+    <div class="stat-card"><span class="stat-lbl">🕐 TOTAL</span><span class="stat-val" id="totalTime">0:00</span></div>
+    <div class="stat-card"><span class="stat-lbl">⚡ RATA</span><span class="stat-val" id="avgTime">0:00</span></div>
+    <div class="stat-card"><span class="stat-lbl">⭐ SKOR</span><span class="stat-val" id="score">0</span></div>
+    <div class="stat-card"><span class="stat-lbl">📝 SOAL</span><span class="stat-val" id="total">0</span></div>
+    <div class="stat-card"><span class="stat-lbl">🎯 AKURASI</span><span class="stat-val" id="accuracy">0%</span></div>
+  </div>
+  <div class="lives-row-wrap">
+    <div class="lives-row" id="livesHearts">
+      <span class="heart">❤️</span>
+      <span class="heart">❤️</span>
+      <span class="heart">❤️</span>
+    </div>
+    <div class="streak-badge" id="streakBadge">🔥 <span id="streakNum">0</span>x</div>
+  </div>
+  <div class="question-card">
+    <div class="q-top-bar"></div>
+    <div class="q-type-badge q-type-hitung" id="soalTypeBadge">🔢 Soal Hitung</div>
+    <div class="question-text" id="question">? = ?</div>
+    <div class="answer-zone" id="answerBox">
+      <div class="answer-display placeholder cursor" id="answerDisplay">Ketuk angka...</div>
+    </div>
+  </div>
+  <!-- ACTION BUTTONS -->
+  <div class="game-actions">
+    <button class="btn btn-check" id="btnCheck" type="button">✓ CEK JAWABAN</button>
+    <button class="btn btn-pause" id="pauseBtn" type="button" title="Pause/Lanjut">⏸</button>
+    <button class="btn btn-next" id="btnNext" type="button" title="Soal Berikutnya">⏭</button>
+    <button class="btn btn-back-sm" id="btnBack" type="button" title="Kembali">←</button>
+  </div>
+  <!-- NUMPAD -->
+  <div class="numpad-wrap">
+    <div class="numpad" id="numpad">
+      <button class="np-btn" data-v="7" type="button">7</button>
+      <button class="np-btn" data-v="8" type="button">8</button>
+      <button class="np-btn" data-v="9" type="button">9</button>
+      <button class="np-btn np-del" data-v="del" type="button">⌫</button>
+      <button class="np-btn" data-v="4" type="button">4</button>
+      <button class="np-btn" data-v="5" type="button">5</button>
+      <button class="np-btn" data-v="6" type="button">6</button>
+      <button class="np-btn np-neg" data-v="neg" type="button">±</button>
+      <button class="np-btn" data-v="1" type="button">1</button>
+      <button class="np-btn" data-v="2" type="button">2</button>
+      <button class="np-btn" data-v="3" type="button">3</button>
+      <button class="np-btn np-dot" data-v="." type="button">.</button>
+      <button class="np-btn np-zero" data-v="0" type="button">0</button>
+      <button class="np-btn np-enter" data-v="enter" type="button">✓ OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAUSE OVERLAY -->
+
+<div class="pause-overlay" id="pauseOverlay">
+  <div class="pause-title">⏸ PAUSE</div>
+  <div class="pause-sub">Permainan dijeda</div>
+  <div class="pause-btns">
+    <button class="pause-btn pause-btn-resume" id="btnResume" type="button">▶ Lanjutkan</button>
+    <button class="pause-btn pause-btn-quit" id="btnPauseQuit" type="button">← Kembali ke Menu</button>
+  </div>
+</div>
+
+<!-- FEEDBACK -->
+
+<div class="feedback-overlay" id="feedbackOverlay">
+  <div class="feedback-box" id="feedbackBox">
+    <span class="feedback-icon" id="feedbackIcon">✓</span>
+    <div class="feedback-title" id="feedbackText">BENAR!</div>
+    <div class="feedback-detail" id="feedbackSubtext">+1 Poin</div>
+  </div>
+</div>
+
+<!-- MODAL -->
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">Title</div>
+    <div class="modal-message" id="modalMessage">Message</div>
+    <div class="modal-buttons" id="modalButtons"></div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// =====================
+// PARTICLE
+// =====================
+(function(){
+  const canvas=document.getElementById('particleCanvas');
+  const ctx=canvas.getContext('2d');
+  let W,H,pts=[];
+  const COLS=['#c700ff','#00d4ff','#ff6b00','#00ff9d','#ff2d6b'];
+  function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+  window.addEventListener('resize',resize);resize();
+  for(let i=0;i<50;i++)pts.push({x:Math.random()*W||400,y:Math.random()*H||700,vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.28,r:Math.random()*1.4+.4,c:COLS[i%COLS.length],a:Math.random()*.45+.15});
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.c;ctx.globalAlpha=p.a;ctx.fill();});
+    ctx.globalAlpha=1;requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// =====================
+// AUDIO
+// =====================
+let audioCtx=null;
+function getAudio(){if(!audioCtx){audioCtx=new(window.AudioContext||window.webkitAudioContext)();}return audioCtx;}
+function playSound(type){
+  try{
+    const ac=getAudio();
+    const osc=ac.createOscillator(),gain=ac.createGain();
+    osc.connect(gain);gain.connect(ac.destination);
+    const t=ac.currentTime;
+    if(type==='correct'){osc.frequency.setValueAtTime(523,t);osc.frequency.setValueAtTime(659,t+.1);osc.frequency.setValueAtTime(784,t+.2);gain.gain.setValueAtTime(.14,t);gain.gain.exponentialRampToValueAtTime(.001,t+.5);osc.start();osc.stop(t+.5);}
+    else if(type==='wrong'){osc.type='sawtooth';osc.frequency.setValueAtTime(200,t);osc.frequency.setValueAtTime(150,t+.15);gain.gain.setValueAtTime(.09,t);gain.gain.exponentialRampToValueAtTime(.001,t+.3);osc.start();osc.stop(t+.3);}
+    else if(type==='combo'){osc.frequency.setValueAtTime(880,t);osc.frequency.setValueAtTime(1109,t+.1);osc.frequency.setValueAtTime(1318,t+.2);gain.gain.setValueAtTime(.16,t);gain.gain.exponentialRampToValueAtTime(.001,t+.6);osc.start();osc.stop(t+.6);}
+    else if(type==='start'){osc.type='triangle';osc.frequency.setValueAtTime(330,t);osc.frequency.setValueAtTime(440,t+.12);osc.frequency.setValueAtTime(660,t+.24);gain.gain.setValueAtTime(.11,t);gain.gain.exponentialRampToValueAtTime(.001,t+.7);osc.start();osc.stop(t+.7);}
+    else if(type==='skip'){osc.type='triangle';osc.frequency.setValueAtTime(440,t);osc.frequency.setValueAtTime(330,t+.1);gain.gain.setValueAtTime(.08,t);gain.gain.exponentialRampToValueAtTime(.001,t+.3);osc.start();osc.stop(t+.3);}
+  }catch(e){}
+}
+function haptic(type){
+  try{if(navigator.vibrate){if(type==='correct')navigator.vibrate(30);else if(type==='wrong')navigator.vibrate([60,20,60]);else if(type==='combo')navigator.vibrate([20,10,20,10,40]);}}catch(e){}
+}
+
+// =====================
+// ACHIEVEMENTS
+// =====================
+const ACHV=[
+  {id:'first',icon:'🎮',name:'Pemula',desc:'Main pertama',cond:s=>s.gamesPlayed>=1},
+  {id:'perf10',icon:'💯',name:'Sempurna 10',desc:'Streak 10',cond:s=>s.maxStreak>=10},
+  {id:'speed',icon:'⚡',name:'Super Cepat',desc:'Rata < 3 detik',cond:s=>s.bestAvgTime>0&&s.bestAvgTime<=3},
+  {id:'sc50',icon:'🏆',name:'Skor 50',desc:'Skor 50',cond:s=>s.bestScore>=50},
+  {id:'combo5',icon:'🔥',name:'Combo x5',desc:'Streak 5',cond:s=>s.maxStreak>=5},
+  {id:'allmode',icon:'🌟',name:'All Modes',desc:'Semua mode',cond:s=>s.modesPlayed>=5},
+  {id:'cent',icon:'💎',name:'Centurion',desc:'100 soal',cond:s=>s.totalAnswered>=100},
+  {id:'vet',icon:'🎖️',name:'Veteran',desc:'Main 10x',cond:s=>s.gamesPlayed>=10},
+];
+function getStats(){return JSON.parse(localStorage.getItem('mb_stats'))||{gamesPlayed:0,maxStreak:0,bestAvgTime:0,bestScore:0,modesPlayed:0,totalAnswered:0,modesSet:[]};}
+function saveStats(s){localStorage.setItem('mb_stats',JSON.stringify(s));}
+function getUnlocked(){return JSON.parse(localStorage.getItem('mb_unlocked'))||[];}
+function setUnlocked(u){localStorage.setItem('mb_unlocked',JSON.stringify(u));}
+function checkAchievements(){
+  const s=getStats(),ul=getUnlocked();
+  ACHV.forEach(a=>{if(!ul.includes(a.id)&&a.cond(s)){ul.push(a.id);setUnlocked(ul);showToast('🏅 '+a.icon+' '+a.name+'!','success');}});
+}
+function renderAchievements(){
+  const ul=getUnlocked(),row=document.getElementById('achieveRow');
+  row.innerHTML='';
+  ACHV.forEach(a=>{const el=document.createElement('div');el.className='achieve-badge'+(ul.includes(a.id)?' unlocked':'');el.innerHTML='<span class="ico">'+a.icon+'</span><span class="aname">'+a.name+'</span>';el.title=a.desc;row.appendChild(el);});
+}
+
+// =====================
+// XP
+// =====================
+function getXP(){return parseInt(localStorage.getItem('mb_xp'))||0;}
+function addXP(amt){
+  localStorage.setItem('mb_xp',getXP()+amt);updateXPBar();
+  const el=document.createElement('div');el.className='xp-gain';el.textContent='+'+amt+' XP';
+  el.style.cssText='left:'+(28+Math.random()*44)+'%;top:'+(48+Math.random()*18)+'%;';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),1100);
+}
+function xpForLevel(lv){return lv*100;}
+function getXPProgress(xp){let lv=1;while(xp>=xpForLevel(lv))xp-=xpForLevel(lv++);return{lv,cur:xp,needed:xpForLevel(lv)};}
+function updateXPBar(){
+  const p=getXPProgress(getXP());
+  document.getElementById('xpBarFill').style.width=(p.cur/p.needed*100)+'%';
+  document.getElementById('xpLevelBadge').textContent='LV '+p.lv;
+}
+function updateBestScores(){
+  for(let i=1;i<=5;i++){const d=JSON.parse(localStorage.getItem('topscore_'+i));const el=document.getElementById('best'+i);if(el)el.textContent=d?'⭐ '+d.score:'-';}
+}
+
+// =====================
+// HELPERS
+// =====================
+function randInt(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function shuffleArr(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function fmtTime(sec){
+  const s=Math.max(0,Math.floor(sec));
+  const m=Math.floor(s/60),ss=s%60;
+  return m+':'+(ss<10?'0'+ss:ss);
+}
+
+// =====================
+// GAME VARS
+// =====================
+let level=1,score=0,total=0,time=180,seconds=0,timer,streak=0;
+let questionStartTime=0,answerHistory=[],lives=3;
+let currentCorrectAnswer=0,currentQuestionStr='',currentIsCerita=false;
+let gameOver=false,gamePaused=false;
+let lastWasWrongCerita=false,lastWasWrongNonCerita=false;
+let currentInput='';
+const modeName=['Penjumlahan','Pengurangan','Perkalian','Pembagian','Campuran'];
+const modeEmoji=['➕','➖','✖️','➗','🎯'];
+const menuEl=document.getElementById('menu');
+const gameEl=document.getElementById('game');
+const judul=document.getElementById('judul');
+const modeEmojiEl=document.getElementById('modeEmoji');
+const question=document.getElementById('question');
+const answerDisplay=document.getElementById('answerDisplay');
+const answerBox=document.getElementById('answerBox');
+const scoreEl=document.getElementById('score');
+const totalEl=document.getElementById('total');
+const accuracy=document.getElementById('accuracy');
+const timeLeft=document.getElementById('timeLeft');
+const avgTime=document.getElementById('avgTime');
+const totalTime=document.getElementById('totalTime');
+const nama=document.getElementById('nama');
+const feedbackOverlay=document.getElementById('feedbackOverlay');
+const feedbackBox=document.getElementById('feedbackBox');
+const feedbackIcon=document.getElementById('feedbackIcon');
+const feedbackText=document.getElementById('feedbackText');
+const feedbackSubtext=document.getElementById('feedbackSubtext');
+const modalOverlay=document.getElementById('modalOverlay');
+const modalTitle=document.getElementById('modalTitle');
+const modalMessage=document.getElementById('modalMessage');
+const modalButtons=document.getElementById('modalButtons');
+const toastContainer=document.getElementById('toastContainer');
+const livesHearts=document.getElementById('livesHearts');
+const streakBadge=document.getElementById('streakBadge');
+const streakNum=document.getElementById('streakNum');
+const pauseOverlay=document.getElementById('pauseOverlay');
+const pauseBadge=document.getElementById('pauseBadge');
+const pauseBtn=document.getElementById('pauseBtn');
+
+// =====================
+// NUMPAD - Samsung fix: use pointerdown + touchstart
+// =====================
+function updateAnswerDisplay(){
+  if(currentInput===''){answerDisplay.textContent='Ketuk angka...';answerDisplay.classList.add('placeholder','cursor');}
+  else{answerDisplay.textContent=currentInput;answerDisplay.classList.remove('placeholder');answerDisplay.classList.add('cursor');}
+}
+function numpadInput(val){
+  if(gamePaused||gameOver)return;
+  if(val==='enter'){check();return;}
+  if(val==='del'){currentInput=currentInput.slice(0,-1);}
+  else if(val==='neg'){if(currentInput.startsWith('-'))currentInput=currentInput.slice(1);else if(currentInput!=='')currentInput='-'+currentInput;else currentInput='-';}
+  else if(val==='.'){if(!currentInput.includes('.')){if(currentInput===''||currentInput==='-')currentInput+='0';currentInput+='.';}
+  }else{if(currentInput.length<10)currentInput+=val;}
+  updateAnswerDisplay();
+}
+
+// Samsung fix: use both touchstart AND pointerdown, with stopPropagation
+document.getElementById('numpad').querySelectorAll('.np-btn').forEach(btn=>{
+  const v=btn.dataset.v;
+  let fired=false;
+  function fire(e){
+    e.preventDefault();e.stopPropagation();
+    if(fired)return;fired=true;setTimeout(()=>{fired=false;},80);
+    btn.classList.add('pressed');
+    setTimeout(()=>btn.classList.remove('pressed'),110);
+    numpadInput(v);
+    try{getAudio().resume();}catch(e){}
+  }
+  btn.addEventListener('touchstart',fire,{passive:false});
+  btn.addEventListener('pointerdown',fire,{passive:false});
+  btn.addEventListener('mousedown',fire,{passive:false});
+});
+
+// Action buttons - Samsung fix: same pattern
+function bindBtn(id,fn){
+  const el=document.getElementById(id);if(!el)return;
+  let fired=false;
+  function fire(e){e.preventDefault();e.stopPropagation();if(fired)return;fired=true;setTimeout(()=>{fired=false;},120);fn();}
+  el.addEventListener('touchstart',fire,{passive:false});
+  el.addEventListener('pointerdown',fire,{passive:false});
+  el.addEventListener('mousedown',fire,{passive:false});
+}
+bindBtn('btnCheck',()=>check());
+bindBtn('pauseBtn',()=>togglePause());
+bindBtn('btnNext',()=>skipQuestion());
+bindBtn('btnBack',()=>confirmBack());
+bindBtn('btnResume',()=>togglePause());
+bindBtn('btnPauseQuit',()=>confirmBack());
+bindBtn('bgmToggleBtn',()=>toggleBGM());
+
+// Physical keyboard
+document.addEventListener('keydown',e=>{
+  if(gameOver||gamePaused||!gameEl.classList.contains('active'))return;
+  if(e.key>='0'&&e.key<='9')numpadInput(e.key);
+  else if(e.key==='-')numpadInput('neg');
+  else if(e.key==='.')numpadInput('.');
+  else if(e.key==='Backspace')numpadInput('del');
+  else if(e.key==='Enter')check();
+  else if(e.key==='Escape')togglePause();
+});
+
+// =====================
+// PAUSE
+// =====================
+function togglePause(){
+  if(gameOver)return;
+  gamePaused=!gamePaused;
+  if(gamePaused){
+    clearInterval(timer);
+    pauseOverlay.classList.add('show');
+    pauseBadge.classList.add('show');
+    pauseBtn.textContent='▶';
+  }else{
+    pauseOverlay.classList.remove('show');
+    pauseBadge.classList.remove('show');
+    pauseBtn.textContent='⏸';
+    timer=setInterval(runTimer,1000);
+  }
+}
+
+// =====================
+// SKIP
+// =====================
+function skipQuestion(){
+  if(gameOver||gamePaused)return;
+  time=Math.max(0,time-5);
+  timeLeft.textContent=fmtTime(time);
+  showToast('⏭ Soal dilewati (-5 detik)','warning');
+  playSound('skip');
+  nextQuestion();
+}
+
+// =====================
+// BANK SOAL POOLS
+// =====================
+let bankPools={1:[],2:[],3:[],4:[],5:[]};
+let bankHPool={1:[],2:[],3:[],4:[],5:[]};
+let bankCPool={1:[],2:[],3:[],4:[],5:[]};
+function initPools(lv){
+  if(lv===5){if(!bankPools[5]||!bankPools[5].length){let all=[];for(let k=1;k<=4;k++)BANK_SOAL[String(k)].forEach((s,i)=>all.push({lv:k,idx:i}));bankPools[5]=shuffleArr(all);}return;}
+  const key=String(lv);
+  if(!bankPools[lv]||!bankPools[lv].length)bankPools[lv]=shuffleArr(BANK_SOAL[key].map((_,i)=>i));
+  if(!bankHPool[lv]||!bankHPool[lv].length)bankHPool[lv]=shuffleArr(BANK_SOAL[key].map((s,i)=>s.cerita?null:i).filter(x=>x!==null));
+  if(!bankCPool[lv]||!bankCPool[lv].length)bankCPool[lv]=shuffleArr(BANK_SOAL[key].map((s,i)=>s.cerita?i:null).filter(x=>x!==null));
+}
+function getSoal(lv,type){
+  if(lv===5){if(!bankPools[5]||!bankPools[5].length)initPools(5);const ref=bankPools[5].pop();const s=BANK_SOAL[String(ref.lv)][ref.idx];return{q:s.q,a:s.a,cerita:s.cerita};}
+  initPools(lv);const key=String(lv);let idx;
+  if(type==='hitung'){if(!bankHPool[lv].length)bankHPool[lv]=shuffleArr(BANK_SOAL[key].map((s,i)=>s.cerita?null:i).filter(x=>x!==null));idx=bankHPool[lv].pop();}
+  else if(type==='cerita'){if(!bankCPool[lv].length)bankCPool[lv]=shuffleArr(BANK_SOAL[key].map((s,i)=>s.cerita?i:null).filter(x=>x!==null));idx=bankCPool[lv].pop();}
+  else{if(!bankPools[lv].length)bankPools[lv]=shuffleArr(BANK_SOAL[key].map((_,i)=>i));idx=bankPools[lv].pop();}
+  const s=BANK_SOAL[key][idx];return{q:s.q,a:s.a,cerita:s.cerita};
+}
+function getNextSoal(lv){
+  if(lastWasWrongCerita){lastWasWrongCerita=false;return getSoal(lv,'hitung');}
+  if(lastWasWrongNonCerita){lastWasWrongNonCerita=false;return getSoal(lv,'cerita');}
+  // Alternating dominant pattern: cerita, hitung, cerita, hitung (cerita on odd-indexed, hitung on even-indexed)
+  if(total%2===1)return getSoal(lv,'hitung');
+  return getSoal(lv,'cerita');
+}
+
+// =====================
+// LIVES
+// =====================
+function updateLives(){
+  livesHearts.querySelectorAll('.heart').forEach((h,i)=>{if(i<lives){h.classList.remove('lost');h.textContent='❤️';}else{h.classList.add('lost');h.textContent='💔';}});
+}
+function loseLife(){
+  if(lives<=0||gameOver)return;
+  lives--;
+  const hearts=livesHearts.querySelectorAll('.heart');
+  if(hearts[lives])hearts[lives].style.animation='heartLoss .45s ease forwards';
+  updateLives();
+  if(lives===0)setTimeout(()=>endGame(true),700);
+  else showToast('💔 Nyawa tersisa: '+lives,'warning');
+}
+
+// =====================
+// TOAST
+// =====================
+function showToast(msg,type='info'){
+  const t=document.createElement('div');t.className='toast '+type;
+  const ic={warning:'⚠️',success:'✅',error:'❌',info:'💡'};
+  t.innerHTML='<span>'+(ic[type]||'💡')+'</span>'+msg;
+  toastContainer.appendChild(t);setTimeout(()=>t.remove(),3000);
+}
+
+// =====================
+// FEEDBACK
+// =====================
+function showFeedback(isCorrect,correctAnswer){
+  feedbackBox.className='feedback-box '+(isCorrect?'feedback-correct':'feedback-wrong');
+  feedbackOverlay.classList.remove('show');void feedbackOverlay.offsetWidth;
+  if(isCorrect){
+    streak++;
+    let bonus='';
+    if(streak>=10){bonus=' 🔥×'+streak+' UNSTOPPABLE!';playSound('combo');haptic('combo');}
+    else if(streak>=5){bonus=' 🔥×'+streak+' COMBO!';playSound('combo');haptic('combo');}
+    else{playSound('correct');haptic('correct');}
+    feedbackIcon.textContent=streak>=10?'🏆':streak>=5?'🔥':'✓';
+    feedbackText.textContent=streak>=10?'UNSTOPPABLE!':streak>=5?'KEREN BANGET!':streak>=3?'MANTAP!':'BENAR!';
+    feedbackSubtext.textContent='+1 Poin • Skor: '+score+bonus;
+    if(streak>=3){streakBadge.classList.add('show');streakNum.textContent=streak;}
+    if(streak>=5){const el=document.createElement('div');el.className='combo-text';el.textContent='🔥 ×'+streak;document.body.appendChild(el);setTimeout(()=>el.remove(),900);}
+    if(isCorrect){addXP(streak>=5?3:1);}
+  }else{
+    streak=0;streakBadge.classList.remove('show');playSound('wrong');haptic('wrong');
+    feedbackIcon.textContent='✗';feedbackText.textContent='SALAH!';
+    feedbackSubtext.textContent='Jawaban: '+(Number.isInteger(correctAnswer)?correctAnswer:correctAnswer.toFixed(2));
+  }
+  feedbackOverlay.classList.add('show');setTimeout(()=>feedbackOverlay.classList.remove('show'),680);
+}
+
+// =====================
+// MODAL
+// =====================
+function showModal(title,message,buttons){
+  modalTitle.textContent=title;
+  if(typeof message==='string')modalMessage.innerHTML=message;
+  else if(typeof message==='function')message(modalMessage);
+  else modalMessage.innerHTML='';
+  modalButtons.innerHTML='';
+  buttons.forEach(btn=>{
+    const b=document.createElement('button');b.className='modal-btn '+(btn.type||'secondary');b.textContent=btn.text;b.type='button';
+    b.addEventListener('touchstart',(e)=>{e.preventDefault();hideModal();if(btn.callback)btn.callback();},{passive:false});
+    b.addEventListener('click',()=>{hideModal();if(btn.callback)btn.callback();});
+    modalButtons.appendChild(b);
+  });
+  modalOverlay.classList.add('show');
+}
+function hideModal(){modalOverlay.classList.remove('show');}
+
+// =====================
+// START / RESET / TIMER
+// =====================
+function startGame(lv){
+  if(!nama.value.trim()){showToast('Masukkan nama terlebih dahulu!','warning');nama.focus();return;}
+  level=lv;bankPools[lv]=[];bankHPool[lv]=[];bankCPool[lv]=[];
+  menuEl.classList.remove('active');gameEl.classList.add('active');
+  gameOver=false;gamePaused=false;
+  resetGame();
+  judul.textContent=modeName[level-1];modeEmojiEl.textContent=modeEmoji[level-1];
+  pauseOverlay.classList.remove('show');pauseBadge.classList.remove('show');pauseBtn.textContent='⏸';
+  nextQuestion();clearInterval(timer);timer=setInterval(runTimer,1000);
+  playSound('start');
+  stopMenuBGM();
+  if(typeof bgmEnabled!=='undefined'&&bgmEnabled)startBGM();
+  const s=getStats();if(!s.modesSet)s.modesSet=[];
+  if(!s.modesSet.includes(lv)){s.modesSet.push(lv);s.modesPlayed=s.modesSet.length;}
+  s.gamesPlayed=(s.gamesPlayed||0)+1;saveStats(s);
+}
+function resetGame(){
+  score=0;total=0;time=180;seconds=0;streak=0;lives=3;
+  gameOver=false;gamePaused=false;answerHistory=[];
+  currentCorrectAnswer=0;currentQuestionStr='';currentIsCerita=false;
+  lastWasWrongCerita=false;lastWasWrongNonCerita=false;currentInput='';
+  updateAnswerDisplay();
+  scoreEl.textContent='0';totalEl.textContent='0';accuracy.textContent='0%';
+  timeLeft.textContent=fmtTime(180);avgTime.textContent='0:00';totalTime.textContent='0:00';
+  timeLeft.classList.remove('warning');streakBadge.classList.remove('show');
+  updateLives();
+}
+function runTimer(){
+  if(gameOver||gamePaused)return;
+  time--;seconds++;
+  timeLeft.textContent=fmtTime(time);
+  if(time<=30)timeLeft.classList.add('warning');else timeLeft.classList.remove('warning');
+  totalTime.textContent=fmtTime(seconds);
+  const avg=total?Math.round(seconds/total):0;
+  avgTime.textContent=fmtTime(avg);
+  if(time<=0)endGame(false);
+}
+function nextQuestion(){
+  if(gameOver)return;
+  const soal=getNextSoal(level);
+  currentCorrectAnswer=soal.a;currentQuestionStr=soal.q;currentIsCerita=soal.cerita;
+  question.className=soal.cerita?'question-text cerita':'question-text';
+  question.textContent=soal.q;currentInput='';updateAnswerDisplay();
+  answerBox.className='answer-zone';questionStartTime=Date.now();
+  const badge=document.getElementById('soalTypeBadge');
+  if(badge){badge.textContent=soal.cerita?'📖 Soal Cerita':'🔢 Soal Hitung';badge.className='q-type-badge '+(soal.cerita?'q-type-cerita':'q-type-hitung');}
+}
+function check(){
+  if(gameOver||gamePaused)return;
+  const user=parseFloat(currentInput);
+  if(isNaN(user)||currentInput===''||currentInput==='-'){showToast('Masukkan jawaban dulu!','warning');return;}
+  const correct=currentCorrectAnswer;
+  const isCorrect=Math.abs(user-correct)<0.01;
+  const timeSpent=Math.floor((Date.now()-questionStartTime)/1000);
+  const qLabel=currentIsCerita?(currentQuestionStr.length>55?currentQuestionStr.substring(0,55)+'...':currentQuestionStr):currentQuestionStr.replace(' = ...','').replace(' =','');
+  answerHistory.push({question:qLabel+' → '+user,isCorrect,correctAnswer:correct,userAnswer:user,timeSpent,isCerita:currentIsCerita});
+  total++;
+  if(isCorrect){score++;answerBox.classList.add('correct');lastWasWrongCerita=false;lastWasWrongNonCerita=false;}
+  else{answerBox.classList.add('wrong');loseLife();if(currentIsCerita){lastWasWrongCerita=true;lastWasWrongNonCerita=false;}else{lastWasWrongNonCerita=true;lastWasWrongCerita=false;}}
+  showFeedback(isCorrect,correct);
+  scoreEl.textContent=score;totalEl.textContent=total;accuracy.textContent=Math.round(score/total*100)+'%';
+  if(!gameOver&&lives>0)setTimeout(()=>nextQuestion(),640);
+}
+
+// =====================
+// TOP SCORE
+// =====================
+function saveTopScore(){
+  if(total===0)return;
+  const key='topscore_'+level;
+  const acc=Math.round(score/total*100),cc=answerHistory.filter(a=>a.isCorrect).length,wc=answerHistory.length-cc;
+  const data={name:nama.value,score,date:new Date().toLocaleDateString('id-ID'),accuracy:acc,time:totalTime.textContent,correct:cc,wrong:wc,answerHistory};
+  const top=JSON.parse(localStorage.getItem(key))||null;
+  if(!top||score>top.score){localStorage.setItem(key,JSON.stringify(data));showToast('🎉 Top Skor Baru!','success');}
+  const s=getStats();
+  s.maxStreak=Math.max(s.maxStreak||0,streak);s.bestScore=Math.max(s.bestScore||0,score);s.totalAnswered=(s.totalAnswered||0)+total;
+  if(total>0)s.bestAvgTime=s.bestAvgTime?Math.min(s.bestAvgTime,Math.round(seconds/total)):Math.round(seconds/total);
+  saveStats(s);checkAchievements();
+}
+function showTopScoreModal(){
+  let html='';let has=false;
+  modeName.forEach((m,i)=>{
+    const d=JSON.parse(localStorage.getItem('topscore_'+(i+1)));
+    if(d){has=true;html+='<div class="score-row"><div><div class="score-mode">'+modeEmoji[i]+' '+m+'</div><div class="score-sub">'+d.date+' · ✓'+( d.correct||0)+' ✗'+(d.wrong||0)+'</div></div><div style="display:flex;align-items:center;gap:5px;"><span class="score-val">'+ d.name+' ('+d.score+')</span><button onclick="showTopScoreDetail('+(i+1)+')" class="score-detail-btn">Detail</button></div></div>';}
+    else{html+='<div class="score-row"><span class="score-mode">'+modeEmoji[i]+' '+m+'</span><span style="color:var(--c-muted);font-size:.78rem;">Belum ada skor</span></div>';}
+  });
+  if(!has)html='<div style="text-align:center;color:var(--c-muted);padding:20px 0;font-size:.85rem;">Belum ada skor. Main dulu yuk! 🎮</div>';
+  modalTitle.textContent='🏆 Top Skor';
+  modalMessage.innerHTML='<div style="text-align:left;">'+html+'</div>';
+  modalButtons.innerHTML='';
+  const cb=document.createElement('button');cb.className='modal-btn primary';cb.type='button';cb.textContent='Tutup';
+  cb.addEventListener('touchstart',(e)=>{e.preventDefault();hideModal();},{passive:false});
+  cb.addEventListener('click',hideModal);
+  modalButtons.appendChild(cb);
+  modalOverlay.classList.add('show');
+}
+function showTopScoreDetail(ln){
+  const data=JSON.parse(localStorage.getItem('topscore_'+ln));if(!data){showToast('Data tidak ditemukan','error');return;}
+  const cc=data.correct||0,wc=data.wrong||0;
+  let html='<div class="summary-box"><h3>🏆 '+modeName[ln-1]+'</h3><div style="margin:5px 0;color:#c084fc;font-weight:800;">'+data.name+'</div><div style="margin:2px 0;color:var(--c-muted);font-size:.8rem;">'+data.date+'</div><div class="summary-stats"><div class="summary-stat"><span class="summary-stat-label">Benar</span><span class="summary-stat-value correct">✓ '+cc+'</span></div><div class="summary-stat"><span class="summary-stat-label">Salah</span><span class="summary-stat-value wrong">✗ '+wc+'</span></div><div class="summary-stat"><span class="summary-stat-label">Akurasi</span><span class="summary-stat-value total">'+data.accuracy+'%</span></div></div></div>';
+  if(data.answerHistory&&data.answerHistory.length>0){html+='<div class="details-content" id="detailsScroll">';data.answerHistory.forEach((item,i)=>{html+='<div class="answer-detail '+(item.isCorrect?'correct':'wrong')+'"><div class="answer-question">'+(i+1)+'. '+item.question+'</div><div class="answer-result"><span class="answer-time">'+item.timeSpent+'d</span><span class="answer-status">'+(item.isCorrect?'✓':'✗')+'</span></div></div>';});html+='</div>';if(data.answerHistory.length>4)html+='<div class="details-scroll-hint">▼ Geser ke bawah untuk melihat lebih ▼</div>';}
+  modalTitle.textContent='📊 Detail Skor';modalMessage.innerHTML=html;modalButtons.innerHTML='';
+  const cb=document.createElement('button');cb.className='modal-btn primary';cb.type='button';cb.textContent='Tutup';
+  cb.addEventListener('touchstart',(e)=>{e.preventDefault();hideModal();},{passive:false});
+  cb.addEventListener('click',hideModal);
+  modalButtons.appendChild(cb);modalOverlay.classList.add('show');
+}
+function resetTopScore(){
+  showModal('Konfirmasi ⚠️','Reset semua top skor?\nData akan hilang permanen.',[
+    {text:'Batal',type:'secondary'},
+    {text:'Reset',type:'primary',callback:()=>{modeName.forEach((_,i)=>localStorage.removeItem('topscore_'+(i+1)));updateBestScores();showToast('Top skor direset','success');}}
+  ]);
+}
+function showDetailsModal(){
+  if(answerHistory.length===0){showToast('Belum ada data jawaban','info');return;}
+  const cc=answerHistory.filter(a=>a.isCorrect).length,wc=answerHistory.length-cc;
+  let html='<div class="summary-box"><h3>📊 Ringkasan Permainan</h3><div class="summary-stats"><div class="summary-stat"><span class="summary-stat-label">Benar</span><span class="summary-stat-value correct">✓ '+cc+'</span></div><div class="summary-stat"><span class="summary-stat-label">Salah</span><span class="summary-stat-value wrong">✗ '+wc+'</span></div><div class="summary-stat"><span class="summary-stat-label">Total</span><span class="summary-stat-value total">'+ answerHistory.length+'</span></div></div></div><div class="details-content" id="detailsScroll">';
+  answerHistory.forEach((item,i)=>{html+='<div class="answer-detail '+(item.isCorrect?'correct':'wrong')+'"><div class="answer-question">'+(i+1)+'. '+item.question+'</div><div class="answer-result"><span class="answer-time">'+item.timeSpent+'d</span><span class="answer-status">'+(item.isCorrect?'✓':'✗')+'</span></div></div>';});
+  html+='</div>';
+  if(answerHistory.length>4)html+='<div class="details-scroll-hint">▼ Geser ke bawah untuk melihat lebih ▼</div>';
+  modalTitle.textContent='📋 Detail Jawaban';modalMessage.innerHTML=html;modalButtons.innerHTML='';
+  const cb=document.createElement('button');cb.className='modal-btn primary';cb.type='button';cb.textContent='Tutup';
+  function closeDetailsAndMenu(){hideModal();backToMenu();}
+  cb.addEventListener('touchstart',(e)=>{e.preventDefault();closeDetailsAndMenu();},{passive:false});
+  cb.addEventListener('click',closeDetailsAndMenu);
+  modalButtons.appendChild(cb);modalOverlay.classList.add('show');
+}
+
+// =====================
+// END GAME
+// =====================
+function endGame(livesOut=false){
+  if(gameOver)return;
+  gameOver=true;clearInterval(timer);
+  if(gamePaused){pauseOverlay.classList.remove('show');gamePaused=false;}
+  if(total>0)saveTopScore();
+  updateBestScores();
+  const acc=total>0?Math.round(score/total*100):0;
+  let title,message;
+  if(livesOut){title='Nyawa Habis! 💔';message=total>0?'Skor: '+score+'/'+total+'\nAkurasi: '+acc+'%\nWaktu Bermain: '+totalTime.textContent+'\n\nNyawa habis! Coba lagi!':'Nyawa habis!\nBelum ada skor.';}
+  else{title='Waktu Habis! ⏰';message=total>0?'Skor: '+score+'/'+total+'\nAkurasi: '+acc+'%\nWaktu: '+totalTime.textContent+'\n\nNyawa tersisa: '+lives+' ❤️':'Waktu habis!\nBelum ada soal.';}
+  showModal(title,message,[{text:'Lihat Detail',type:'secondary',callback:showDetailsModal},{text:'🔄 Main Lagi',type:'primary',callback:backToMenu}]);
+}
+function backToMenu(){
+  clearInterval(timer);gameOver=false;gamePaused=false;
+  stopBGM();
+  gameEl.classList.remove('active');menuEl.classList.add('active');
+  pauseOverlay.classList.remove('show');pauseBadge.classList.remove('show');
+  resetGame();updateBestScores();renderAchievements();
+  if(typeof bgmEnabled!=='undefined'&&bgmEnabled)startMenuBGM();
+}
+function confirmBack(){
+  if(gamePaused){
+    showModal('Keluar Game?','Progress game akan hilang.\nYakin kembali ke menu?',[{text:'Batal',type:'secondary',callback:()=>pauseOverlay.classList.add('show')},{text:'Ya, Keluar',type:'primary',callback:()=>{gameOver=true;backToMenu();}}]);
+    pauseOverlay.classList.remove('show');
+  }else{
+    showModal('Keluar Game?','Progress game akan hilang.\nYakin kembali ke menu?',[{text:'Batal',type:'secondary'},{text:'Ya, Keluar',type:'primary',callback:()=>{gameOver=true;backToMenu();}}]);
+  }
+}
+document.addEventListener('contextmenu',e=>e.preventDefault());
+const BANK_SOAL = {"1":[{"q":"5 + (-3) =","a":2,"cerita":false},{"q":"7 + (-4) =","a":3,"cerita":false},{"q":"-6 + 2 =","a":-4,"cerita":false},{"q":"9 + (-5) =","a":4,"cerita":false},{"q":"-8 + 6 =","a":-2,"cerita":false},{"q":"10 + (-7) =","a":3,"cerita":false},{"q":"-4 + 9 =","a":5,"cerita":false},{"q":"12 + (-6) =","a":6,"cerita":false},{"q":"-3 + 8 =","a":5,"cerita":false},{"q":"6 + (-2) =","a":4,"cerita":false},{"q":"-5 + 4 =","a":-1,"cerita":false},{"q":"14 + (-9) =","a":5,"cerita":false},{"q":"-7 + 5 =","a":-2,"cerita":false},{"q":"8 + (-6) =","a":2,"cerita":false},{"q":"-9 + 3 =","a":-6,"cerita":false},{"q":"11 + (-4) =","a":7,"cerita":false},{"q":"-10 + 7 =","a":-3,"cerita":false},{"q":"13 + (-8) =","a":5,"cerita":false},{"q":"-2 + 6 =","a":4,"cerita":false},{"q":"15 + (-5) =","a":10,"cerita":false},{"q":"-6 + 4 =","a":-2,"cerita":false},{"q":"7 + (-1) =","a":6,"cerita":false},{"q":"-8 + 9 =","a":1,"cerita":false},{"q":"16 + (-7) =","a":9,"cerita":false},{"q":"-3 + 10 =","a":7,"cerita":false},{"q":"9 + (-4) =","a":5,"cerita":false},{"q":"-11 + 6 =","a":-5,"cerita":false},{"q":"18 + (-9) =","a":9,"cerita":false},{"q":"-5 + 8 =","a":3,"cerita":false},{"q":"20 + (-6) =","a":14,"cerita":false},{"q":"-4 + 7 =","a":3,"cerita":false},{"q":"6 + (-3) =","a":3,"cerita":false},{"q":"-9 + 11 =","a":2,"cerita":false},{"q":"13 + (-10) =","a":3,"cerita":false},{"q":"-7 + 12 =","a":5,"cerita":false},{"q":"17 + (-8) =","a":9,"cerita":false},{"q":"-6 + 9 =","a":3,"cerita":false},{"q":"14 + (-5) =","a":9,"cerita":false},{"q":"-2 + 4 =","a":2,"cerita":false},{"q":"19 + (-7) =","a":12,"cerita":false},{"q":"-8 + 10 =","a":2,"cerita":false},{"q":"5 + (-4) =","a":1,"cerita":false},{"q":"-3 + 6 =","a":3,"cerita":false},{"q":"12 + (-3) =","a":9,"cerita":false},{"q":"-10 + 5 =","a":-5,"cerita":false},{"q":"16 + (-6) =","a":10,"cerita":false},{"q":"-4 + 8 =","a":4,"cerita":false},{"q":"7 + (-2) =","a":5,"cerita":false},{"q":"-9 + 13 =","a":4,"cerita":false},{"q":"18 + (-10) =","a":8,"cerita":false},{"q":"25 + (-17) =","a":8,"cerita":false},{"q":"-18 + 30 =","a":12,"cerita":false},{"q":"42 + (-19) =","a":23,"cerita":false},{"q":"-27 + 14 =","a":-13,"cerita":false},{"q":"36 + (-8) =","a":28,"cerita":false},{"q":"-15 + 22 =","a":7,"cerita":false},{"q":"48 + (-25) =","a":23,"cerita":false},{"q":"-34 + 16 =","a":-18,"cerita":false},{"q":"29 + (-11) =","a":18,"cerita":false},{"q":"-20 + 45 =","a":25,"cerita":false},{"q":"17 + (-32) =","a":-15,"cerita":false},{"q":"-28 + 40 =","a":12,"cerita":false},{"q":"50 + (-18) =","a":32,"cerita":false},{"q":"-14 + 27 =","a":13,"cerita":false},{"q":"33 + (-21) =","a":12,"cerita":false},{"q":"-35 + 19 =","a":-16,"cerita":false},{"q":"24 + (-39) =","a":-15,"cerita":false},{"q":"-41 + 28 =","a":-13,"cerita":false},{"q":"46 + (-14) =","a":32,"cerita":false},{"q":"-22 + 31 =","a":9,"cerita":false},{"q":"38 + (-16) =","a":22,"cerita":false},{"q":"-30 + 47 =","a":17,"cerita":false},{"q":"19 + (-34) =","a":-15,"cerita":false},{"q":"-26 + 18 =","a":-8,"cerita":false},{"q":"44 + (-29) =","a":15,"cerita":false},{"q":"-12 + 35 =","a":23,"cerita":false},{"q":"27 + (-41) =","a":-14,"cerita":false},{"q":"-37 + 23 =","a":-14,"cerita":false},{"q":"31 + (-15) =","a":16,"cerita":false},{"q":"-24 + 42 =","a":18,"cerita":false},{"q":"40 + (-22) =","a":18,"cerita":false},{"q":"-19 + 33 =","a":14,"cerita":false},{"q":"28 + (-36) =","a":-8,"cerita":false},{"q":"-45 + 17 =","a":-28,"cerita":false},{"q":"49 + (-27) =","a":22,"cerita":false},{"q":"-21 + 38 =","a":17,"cerita":false},{"q":"34 + (-18) =","a":16,"cerita":false},{"q":"-32 + 26 =","a":-6,"cerita":false},{"q":"23 + (-47) =","a":-24,"cerita":false},{"q":"-29 + 50 =","a":21,"cerita":false},{"q":"41 + (-13) =","a":28,"cerita":false},{"q":"-16 + 24 =","a":8,"cerita":false},{"q":"35 + (-28) =","a":7,"cerita":false},{"q":"-39 + 20 =","a":-19,"cerita":false},{"q":"26 + (-31) =","a":-5,"cerita":false},{"q":"-48 + 15 =","a":-33,"cerita":false},{"q":"45 + (-35) =","a":10,"cerita":false},{"q":"-17 + 29 =","a":12,"cerita":false},{"q":"30 + (-44) =","a":-14,"cerita":false},{"q":"-25 + 40 =","a":15,"cerita":false},{"q":"85 + (-120) =","a":-35,"cerita":false},{"q":"-75 + 140 =","a":65,"cerita":false},{"q":"130 + (-95) =","a":35,"cerita":false},{"q":"-110 + 60 =","a":-50,"cerita":false},{"q":"98 + (-145) =","a":-47,"cerita":false},{"q":"-90 + 135 =","a":45,"cerita":false},{"q":"150 + (-78) =","a":72,"cerita":false},{"q":"-125 + 70 =","a":-55,"cerita":false},{"q":"64 + (-118) =","a":-54,"cerita":false},{"q":"-140 + 92 =","a":-48,"cerita":false},{"q":"105 + (-160) =","a":-55,"cerita":false},{"q":"-88 + 130 =","a":42,"cerita":false},{"q":"142 + (-97) =","a":45,"cerita":false},{"q":"-115 + 65 =","a":-50,"cerita":false},{"q":"90 + (-150) =","a":-60,"cerita":false},{"q":"-72 + 120 =","a":48,"cerita":false},{"q":"135 + (-84) =","a":51,"cerita":false},{"q":"-100 + 58 =","a":-42,"cerita":false},{"q":"110 + (-135) =","a":-25,"cerita":false},{"q":"-95 + 140 =","a":45,"cerita":false},{"q":"125 + (-75) =","a":50,"cerita":false},{"q":"-150 + 98 =","a":-52,"cerita":false},{"q":"87 + (-132) =","a":-45,"cerita":false},{"q":"-118 + 66 =","a":-52,"cerita":false},{"q":"140 + (-110) =","a":30,"cerita":false},{"q":"-130 + 85 =","a":-45,"cerita":false},{"q":"99 + (-145) =","a":-46,"cerita":false},{"q":"-160 + 120 =","a":-40,"cerita":false},{"q":"115 + (-90) =","a":25,"cerita":false},{"q":"-105 + 150 =","a":45,"cerita":false},{"q":"132 + (-180) =","a":-48,"cerita":false},{"q":"-145 + 95 =","a":-50,"cerita":false},{"q":"160 + (-125) =","a":35,"cerita":false},{"q":"-90 + 135 =","a":45,"cerita":false},{"q":"175 + (-140) =","a":35,"cerita":false},{"q":"-155 + 110 =","a":-45,"cerita":false},{"q":"120 + (-165) =","a":-45,"cerita":false},{"q":"-170 + 140 =","a":-30,"cerita":false},{"q":"95 + (-130) =","a":-35,"cerita":false},{"q":"-185 + 150 =","a":-35,"cerita":false},{"q":"145 + (-100) =","a":45,"cerita":false},{"q":"-120 + 160 =","a":40,"cerita":false},{"q":"170 + (-155) =","a":15,"cerita":false},{"q":"-135 + 90 =","a":-45,"cerita":false},{"q":"155 + (-180) =","a":-25,"cerita":false},{"q":"-165 + 130 =","a":-35,"cerita":false},{"q":"180 + (-145) =","a":35,"cerita":false},{"q":"-150 + 175 =","a":25,"cerita":false},{"q":"110 + (-190) =","a":-80,"cerita":false},{"q":"-200 + 160 =","a":-40,"cerita":false},{"q":"(-13) + (-7) =","a":-20,"cerita":false},{"q":"(-25) + (-15) =","a":-40,"cerita":false},{"q":"(-18) + (-12) =","a":-30,"cerita":false},{"q":"(-30) + (-9) =","a":-39,"cerita":false},{"q":"(-45) + (-5) =","a":-50,"cerita":false},{"q":"(-22) + (-18) =","a":-40,"cerita":false},{"q":"(-16) + (-14) =","a":-30,"cerita":false},{"q":"(-27) + (-13) =","a":-40,"cerita":false},{"q":"(-35) + (-25) =","a":-60,"cerita":false},{"q":"(-40) + (-20) =","a":-60,"cerita":false},{"q":"(-55) + (-15) =","a":-70,"cerita":false},{"q":"(-60) + (-30) =","a":-90,"cerita":false},{"q":"(-72) + (-8) =","a":-80,"cerita":false},{"q":"(-90) + (-10) =","a":-100,"cerita":false},{"q":"(-100) + (-50) =","a":-150,"cerita":false},{"q":"(-125) + (-25) =","a":-150,"cerita":false},{"q":"(-200) + (-100) =","a":-300,"cerita":false},{"q":"(-150) + (-75) =","a":-225,"cerita":false},{"q":"(-80) + (-40) =","a":-120,"cerita":false},{"q":"(-95) + (-5) =","a":-100,"cerita":false},{"q":"Suhu pagi hari 5°C, malam turun 3°C. Berapa perubahan suhu?","a":2,"cerita":true},{"q":"Andi memiliki uang Rp10.000, lalu berutang Rp4.000. Berapa sisa uang Andi?","a":6000,"cerita":true},{"q":"Lift berada di lantai 6 lalu turun 2 lantai. Berada di lantai berapa sekarang?","a":4,"cerita":true},{"q":"Seekor ikan berada di kedalaman 8 m, naik 5 m. Di kedalaman berapa sekarang?","a":-3,"cerita":true},{"q":"Suhu kulkas -4°C, lalu naik 2°C. Berapa suhu sekarang?","a":-2,"cerita":true},{"q":"Dina punya 12 permen, memberi 7 permen ke teman. Berapa permen Dina sekarang?","a":5,"cerita":true},{"q":"Ketinggian pesawat 15 m, turun 9 m. Berapa ketinggian sekarang?","a":6,"cerita":true},{"q":"Saldo tabungan Rp18.000, ditarik Rp6.000. Sisa saldo?","a":12000,"cerita":true},{"q":"Seorang penyelam di -10 m naik 4 m. Berada di posisi?","a":-6,"cerita":true},{"q":"Suhu siang 14°C, malam turun 6°C. Suhu malam?","a":8,"cerita":true},{"q":"Budi berada di lantai 3, naik 5 lantai. Berada di lantai?","a":8,"cerita":true},{"q":"Rina memiliki 9 kelereng, kehilangan 4. Sisa kelereng?","a":5,"cerita":true},{"q":"Suhu ruangan 20°C, AC menurunkan 5°C. Suhu sekarang?","a":15,"cerita":true},{"q":"Seekor burung terbang di 7 m lalu turun 3 m. Ketinggian?","a":4,"cerita":true},{"q":"Saldo Rp15.000 ditambah Rp5.000. Saldo sekarang?","a":20000,"cerita":true},{"q":"Kapal selam berada di -12 m naik 7 m. Posisi sekarang?","a":-5,"cerita":true},{"q":"Ani berjalan 10 langkah maju lalu 3 langkah mundur. Posisi akhir?","a":7,"cerita":true},{"q":"Suhu air 8°C turun 6°C. Suhu sekarang?","a":2,"cerita":true},{"q":"Lift di lantai 10 turun 4 lantai. Sekarang di lantai?","a":6,"cerita":true},{"q":"Edo punya 16 koin, memberi 8. Sisa koin?","a":8,"cerita":true},{"q":"Suhu di kota A 32°C, malam turun 18°C. Berapa suhu malam hari?","a":14,"cerita":true},{"q":"Saldo tabungan Rp45.000, ditarik Rp27.000. Sisa saldo?","a":18000,"cerita":true},{"q":"Lift berada di lantai 25 lalu turun 18 lantai. Berada di lantai?","a":7,"cerita":true},{"q":"Seorang penyelam di kedalaman 40 m naik 15 m. Posisi sekarang?","a":25,"cerita":true},{"q":"Andi untung Rp30.000 lalu rugi Rp12.000. Total keuntungan?","a":18000,"cerita":true},{"q":"Ketinggian pesawat 50 m turun 23 m. Tinggi sekarang?","a":27,"cerita":true},{"q":"Dina memiliki Rp28.000 lalu berutang Rp15.000. Sisa uang?","a":13000,"cerita":true},{"q":"Suhu pagi 15°C, siang naik 12°C. Suhu siang?","a":27,"cerita":true},{"q":"Lift di lantai 18 naik 9 lantai. Berada di lantai?","a":27,"cerita":true},{"q":"Saldo bank -Rp10.000 ditambah Rp25.000. Saldo sekarang?","a":15000,"cerita":true},{"q":"Penyelam di -35 m naik 20 m. Posisi akhir?","a":-15,"cerita":true},{"q":"Suhu malam -5°C turun lagi 10°C. Suhu?","a":-15,"cerita":true},{"q":"Rudi berjalan 40 langkah maju lalu 18 mundur. Posisi akhir?","a":22,"cerita":true},{"q":"Keuntungan toko Rp48.000 rugi Rp30.000. Total?","a":18000,"cerita":true},{"q":"Suhu freezer -20°C naik 8°C. Suhu sekarang?","a":-12,"cerita":true},{"q":"Suhu di Antartika -45°C, siang naik 28°C. Berapa suhu siang?","a":-17,"cerita":true},{"q":"Saldo rekening -Rp75.000, lalu ditabung Rp120.000. Saldo akhir?","a":45000,"cerita":true},{"q":"Lift berada di lantai 60 turun 85 lantai. Berada di lantai?","a":-25,"cerita":true},{"q":"Kapal selam di -90 m naik 45 m. Posisi sekarang?","a":-45,"cerita":true},{"q":"Suhu ruangan 70°C turun 95°C. Suhu akhir?","a":-25,"cerita":true},{"q":"Perusahaan rugi Rp65.000 lalu rugi lagi Rp40.000. Total kerugian?","a":-105000,"cerita":true},{"q":"Pesawat di 120 m turun 150 m. Posisi akhir?","a":-30,"cerita":true},{"q":"Suhu kota A -30°C naik 75°C. Suhu sekarang?","a":45,"cerita":true},{"q":"Saldo Rp90.000 ditarik Rp135.000. Saldo akhir?","a":-45000,"cerita":true},{"q":"Penyelam di -110 m naik 60 m. Posisi?","a":-50,"cerita":true},{"q":"Lift di lantai -3 naik 48 lantai. Berada di lantai?","a":45,"cerita":true},{"q":"Suhu freezer -80°C naik 35°C. Suhu sekarang?","a":-45,"cerita":true},{"q":"Rudi berjalan 100 langkah maju lalu 145 langkah mundur. Posisi akhir?","a":-45,"cerita":true},{"q":"Keuntungan Rp150.000 rugi Rp210.000. Total?","a":-60000,"cerita":true},{"q":"Suhu siang 85°C malam turun 130°C. Suhu malam?","a":-45,"cerita":true},{"q":"Suhu di pagi hari −5°C, lalu naik 8°C pada siang hari. Berapa suhu sekarang?","a":3,"cerita":true},{"q":"Rina memiliki 12 permen lalu mendapat 7 permen lagi. Berapa jumlah permen Rina?","a":19,"cerita":true},{"q":"Seekor ikan berada di kedalaman −10 meter lalu naik 4 meter. Berapa posisi ikan sekarang?","a":-6,"cerita":true},{"q":"Dani memiliki −7 poin dalam permainan lalu mendapat 15 poin. Berapa poin Dani sekarang?","a":8,"cerita":true},{"q":"Suhu freezer −12°C lalu naik 9°C. Berapa suhu sekarang?","a":-3,"cerita":true},{"q":"Ibu memiliki 20 jeruk lalu membeli lagi 13 jeruk. Berapa jumlah jeruk ibu?","a":33,"cerita":true},{"q":"Seorang penyelam berada di −15 meter lalu naik 6 meter. Berapa posisi penyelam sekarang?","a":-9,"cerita":true},{"q":"Budi mempunyai −9 saldo game lalu mendapat tambahan 20 saldo. Berapa saldo sekarang?","a":11,"cerita":true},{"q":"Suhu malam hari −8°C lalu naik 5°C. Berapa suhu sekarang?","a":-3,"cerita":true},{"q":"Ayah memiliki 35 buku lalu membeli 10 buku lagi. Berapa jumlah buku ayah?","a":45,"cerita":true},{"q":"Seekor lumba-lumba berada di −18 meter lalu naik 7 meter. Berapa posisi sekarang?","a":-11,"cerita":true},{"q":"Sinta memiliki −6 poin lalu mendapat 9 poin. Berapa poin Sinta sekarang?","a":3,"cerita":true},{"q":"Suhu kulkas −4°C lalu naik 11°C. Berapa suhu sekarang?","a":7,"cerita":true},{"q":"Toko memiliki 28 roti lalu membuat lagi 16 roti. Berapa jumlah roti sekarang?","a":44,"cerita":true},{"q":"Penyelam berada di −20 meter lalu naik 8 meter. Berapa posisi sekarang?","a":-12,"cerita":true},{"q":"Doni memiliki −14 uang virtual lalu mendapat 18 uang virtual. Berapa jumlah sekarang?","a":4,"cerita":true},{"q":"Suhu kota −9°C lalu naik 14°C. Berapa suhu sekarang?","a":5,"cerita":true},{"q":"Nia memiliki 45 stiker lalu diberi 12 stiker lagi. Berapa jumlah stiker Nia?","a":57,"cerita":true},{"q":"Seekor ikan berada di −25 meter lalu naik 10 meter. Berapa posisinya sekarang?","a":-15,"cerita":true},{"q":"Rudi memiliki −11 poin lalu mendapat 20 poin. Berapa poin sekarang?","a":9,"cerita":true},{"q":"Suhu ruang pendingin −7°C lalu naik 4°C. Berapa suhu sekarang?","a":-3,"cerita":true},{"q":"Ibu memiliki 30 telur lalu membeli 15 telur lagi. Berapa jumlah telur sekarang?","a":45,"cerita":true},{"q":"Penyelam berada di −13 meter lalu naik 9 meter. Berapa posisi sekarang?","a":-4,"cerita":true},{"q":"Tia memiliki −5 poin lalu mendapat 12 poin. Berapa poin sekarang?","a":7,"cerita":true},{"q":"Suhu malam hari −16°C lalu naik 10°C. Berapa suhu sekarang?","a":-6,"cerita":true},{"q":"Dika memiliki 18 pensil lalu membeli 14 pensil lagi. Berapa jumlah pensil Dika?","a":32,"cerita":true},{"q":"Seekor paus berada di −30 meter lalu naik 12 meter. Berapa posisi sekarang?","a":-18,"cerita":true},{"q":"Wawan memiliki −9 skor lalu mendapat 17 skor. Berapa skor sekarang?","a":8,"cerita":true},{"q":"Suhu di gunung −11°C lalu naik 6°C. Berapa suhu sekarang?","a":-5,"cerita":true},{"q":"Rani memiliki 22 kelereng lalu mendapat 19 kelereng lagi. Berapa jumlah kelereng?","a":41,"cerita":true},{"q":"Penyelam berada di −22 meter lalu naik 11 meter. Berapa posisi sekarang?","a":-11,"cerita":true},{"q":"Aldi memiliki −13 poin lalu mendapat 25 poin. Berapa poin sekarang?","a":12,"cerita":true},{"q":"Suhu kulkas −6°C lalu naik 7°C. Berapa suhu sekarang?","a":1,"cerita":true},{"q":"Toko memiliki 40 apel lalu membeli 15 apel lagi. Berapa jumlah apel sekarang?","a":55,"cerita":true},{"q":"Seekor ikan berada di −14 meter lalu naik 5 meter. Berapa posisi sekarang?","a":-9,"cerita":true},{"q":"Siska memiliki −8 poin lalu mendapat 14 poin. Berapa poin sekarang?","a":6,"cerita":true},{"q":"Suhu pagi −15°C lalu naik 20°C. Berapa suhu sekarang?","a":5,"cerita":true},{"q":"Ayah memiliki 27 buku lalu membeli 18 buku lagi. Berapa jumlah buku sekarang?","a":45,"cerita":true},{"q":"Penyelam berada di −17 meter lalu naik 4 meter. Berapa posisi sekarang?","a":-13,"cerita":true},{"q":"Beni memiliki −10 poin lalu mendapat 30 poin. Berapa poin sekarang?","a":20,"cerita":true},{"q":"Suhu freezer −13°C lalu naik 9°C. Berapa suhu sekarang?","a":-4,"cerita":true},{"q":"Toko memiliki 15 roti lalu membuat 20 roti lagi. Berapa jumlah roti sekarang?","a":35,"cerita":true},{"q":"Seekor paus berada di −40 meter lalu naik 15 meter. Berapa posisi sekarang?","a":-25,"cerita":true},{"q":"Nanda memiliki −16 poin lalu mendapat 18 poin. Berapa poin sekarang?","a":2,"cerita":true},{"q":"Suhu malam −18°C lalu naik 11°C. Berapa suhu sekarang?","a":-7,"cerita":true},{"q":"Dodi memiliki 32 stiker lalu diberi 14 stiker lagi. Berapa jumlah stiker?","a":46,"cerita":true},{"q":"Penyelam berada di −19 meter lalu naik 7 meter. Berapa posisi sekarang?","a":-12,"cerita":true},{"q":"Citra memiliki −12 poin lalu mendapat 16 poin. Berapa poin sekarang?","a":4,"cerita":true},{"q":"Suhu kota −20°C lalu naik 13°C. Berapa suhu sekarang?","a":-7,"cerita":true},{"q":"Ibu memiliki 50 telur lalu membeli 20 telur lagi. Berapa jumlah telur sekarang?","a":70,"cerita":true},{"q":"Seekor ikan berada di −28 meter lalu naik 9 meter. Berapa posisi sekarang?","a":-19,"cerita":true},{"q":"Bayu memiliki −15 skor lalu mendapat 19 skor. Berapa skor sekarang?","a":4,"cerita":true},{"q":"Suhu kulkas −10°C lalu naik 12°C. Berapa suhu sekarang?","a":2,"cerita":true},{"q":"Rina memiliki 16 buku lalu membeli 9 buku lagi. Berapa jumlah buku?","a":25,"cerita":true},{"q":"Penyelam berada di −35 meter lalu naik 14 meter. Berapa posisi sekarang?","a":-21,"cerita":true},{"q":"Tono memiliki −18 poin lalu mendapat 22 poin. Berapa poin sekarang?","a":4,"cerita":true},{"q":"Suhu pagi −9°C lalu naik 3°C. Berapa suhu sekarang?","a":-6,"cerita":true},{"q":"Dita memiliki 21 pensil lalu membeli 17 pensil lagi. Berapa jumlah pensil?","a":38,"cerita":true},{"q":"Seekor paus berada di −45 meter lalu naik 20 meter. Berapa posisi sekarang?","a":-25,"cerita":true},{"q":"Raka memiliki −7 poin lalu mendapat 10 poin. Berapa poin sekarang?","a":3,"cerita":true},{"q":"Suhu malam −14°C lalu naik 8°C. Berapa suhu sekarang?","a":-6,"cerita":true},{"q":"Ayah memiliki 60 buku lalu membeli 15 buku lagi. Berapa jumlah buku?","a":75,"cerita":true},{"q":"Penyelam berada di −12 meter lalu naik 6 meter. Berapa posisi sekarang?","a":-6,"cerita":true},{"q":"Vina memiliki −20 poin lalu mendapat 25 poin. Berapa poin sekarang?","a":5,"cerita":true},{"q":"Suhu freezer −11°C lalu naik 7°C. Berapa suhu sekarang?","a":-4,"cerita":true},{"q":"Ibu memiliki 24 apel lalu membeli 16 apel lagi. Berapa jumlah apel?","a":40,"cerita":true},{"q":"Seekor ikan berada di −32 meter lalu naik 13 meter. Berapa posisi sekarang?","a":-19,"cerita":true},{"q":"Rudi memiliki −9 poin lalu mendapat 11 poin. Berapa poin sekarang?","a":2,"cerita":true},{"q":"Suhu kota −17°C lalu naik 14°C. Berapa suhu sekarang?","a":-3,"cerita":true},{"q":"Nia memiliki 44 kelereng lalu mendapat 10 kelereng lagi. Berapa jumlah kelereng?","a":54,"cerita":true},{"q":"Penyelam berada di −24 meter lalu naik 9 meter. Berapa posisi sekarang?","a":-15,"cerita":true},{"q":"Tia memiliki −13 poin lalu mendapat 20 poin. Berapa poin sekarang?","a":7,"cerita":true},{"q":"Suhu pagi −8°C lalu naik 15°C. Berapa suhu sekarang?","a":7,"cerita":true},{"q":"Dika memiliki 29 buku lalu membeli 12 buku lagi. Berapa jumlah buku?","a":41,"cerita":true},{"q":"Seekor paus berada di −50 meter lalu naik 18 meter. Berapa posisi sekarang?","a":-32,"cerita":true},{"q":"Wawan memiliki −17 skor lalu mendapat 21 skor. Berapa skor sekarang?","a":4,"cerita":true},{"q":"Suhu kulkas −5°C lalu naik 6°C. Berapa suhu sekarang?","a":1,"cerita":true},{"q":"Rani memiliki 36 stiker lalu diberi 14 stiker lagi. Berapa jumlah stiker?","a":50,"cerita":true},{"q":"Penyelam berada di −27 meter lalu naik 11 meter. Berapa posisi sekarang?","a":-16,"cerita":true},{"q":"Aldi memiliki −14 poin lalu mendapat 19 poin. Berapa poin sekarang?","a":5,"cerita":true},{"q":"Suhu malam −19°C lalu naik 10°C. Berapa suhu sekarang?","a":-9,"cerita":true},{"q":"Ayah memiliki 48 buku lalu membeli 22 buku lagi. Berapa jumlah buku?","a":70,"cerita":true},{"q":"Seekor ikan berada di −21 meter lalu naik 8 meter. Berapa posisi sekarang?","a":-13,"cerita":true},{"q":"Siska memiliki −11 poin lalu mendapat 15 poin. Berapa poin sekarang?","a":4,"cerita":true},{"q":"Suhu freezer −16°C lalu naik 9°C. Berapa suhu sekarang?","a":-7,"cerita":true},{"q":"Toko memiliki 55 roti lalu membuat 20 roti lagi. Berapa jumlah roti?","a":75,"cerita":true},{"q":"Penyelam berada di −33 meter lalu naik 12 meter. Berapa posisi sekarang?","a":-21,"cerita":true},{"q":"Beni memiliki −10 poin lalu mendapat 13 poin. Berapa poin sekarang?","a":3,"cerita":true},{"q":"Suhu kota −22°C lalu naik 18°C. Berapa suhu sekarang?","a":-4,"cerita":true},{"q":"Ibu memiliki 38 telur lalu membeli 17 telur lagi. Berapa jumlah telur?","a":55,"cerita":true},{"q":"Seekor paus berada di −41 meter lalu naik 16 meter. Berapa posisi sekarang?","a":-25,"cerita":true},{"q":"Nanda memiliki −19 poin lalu mendapat 24 poin. Berapa poin sekarang?","a":5,"cerita":true},{"q":"Suhu pagi −7°C lalu naik 5°C. Berapa suhu sekarang?","a":-2,"cerita":true},{"q":"Dodi memiliki 42 pensil lalu membeli 13 pensil lagi. Berapa jumlah pensil?","a":55,"cerita":true},{"q":"Penyelam berada di −29 meter lalu naik 10 meter. Berapa posisi sekarang?","a":-19,"cerita":true},{"q":"Citra memiliki −8 poin lalu mendapat 14 poin. Berapa poin sekarang?","a":6,"cerita":true},{"q":"Suhu malam −13°C lalu naik 17°C. Berapa suhu sekarang?","a":4,"cerita":true},{"q":"Bayu memiliki 25 buku lalu membeli 20 buku lagi. Berapa jumlah buku?","a":45,"cerita":true},{"q":"Seekor ikan berada di −36 meter lalu naik 15 meter. Berapa posisi sekarang?","a":-21,"cerita":true},{"q":"Raka memiliki −12 poin lalu mendapat 18 poin. Berapa poin sekarang?","a":6,"cerita":true}],"2":[{"q":"8 - 3 =","a":5,"cerita":false},{"q":"10 - 6 =","a":4,"cerita":false},{"q":"7 -(-4) =","a":11,"cerita":false},{"q":"-5 - 3 =","a":-8,"cerita":false},{"q":"-8 - (-2) =","a":-6,"cerita":false},{"q":"12 - 5 =","a":7,"cerita":false},{"q":"6 - (-3) =","a":9,"cerita":false},{"q":"-4 - 6 =","a":-10,"cerita":false},{"q":"15 - 7 =","a":8,"cerita":false},{"q":"-10 - (-5) =","a":-5,"cerita":false},{"q":"9 - 2 =","a":7,"cerita":false},{"q":"14 - (-4) =","a":18,"cerita":false},{"q":"-6 - 5 =","a":-11,"cerita":false},{"q":"11 - 9 =","a":2,"cerita":false},{"q":"-7 - (-3) =","a":-4,"cerita":false},{"q":"18 - 10 =","a":8,"cerita":false},{"q":"5 - (-6) =","a":11,"cerita":false},{"q":"-12 - 4 =","a":-16,"cerita":false},{"q":"20 - 8 =","a":12,"cerita":false},{"q":"-9 - (-1) =","a":-8,"cerita":false},{"q":"13 - 6 =","a":7,"cerita":false},{"q":"-5 - 7 =","a":-12,"cerita":false},{"q":"16 - (-2) =","a":18,"cerita":false},{"q":"-8 - (-6) =","a":-2,"cerita":false},{"q":"10 - 3 =","a":7,"cerita":false},{"q":"7 - (-8) =","a":15,"cerita":false},{"q":"-14 - 5 =","a":-19,"cerita":false},{"q":"19 - 11 =","a":8,"cerita":false},{"q":"-6 - (-4) =","a":-2,"cerita":false},{"q":"12 - 9 =","a":3,"cerita":false},{"q":"4 - (-5) =","a":9,"cerita":false},{"q":"-10 - 6 =","a":-16,"cerita":false},{"q":"17 - 8 =","a":9,"cerita":false},{"q":"-15 - (-5) =","a":-10,"cerita":false},{"q":"6 - 4 =","a":2,"cerita":false},{"q":"9 - (-7) =","a":16,"cerita":false},{"q":"-3 - 9 =","a":-12,"cerita":false},{"q":"14 - 12 =","a":2,"cerita":false},{"q":"-11 - (-2) =","a":-9,"cerita":false},{"q":"18 - 5 =","a":13,"cerita":false},{"q":"5 - 9 =","a":-4,"cerita":false},{"q":"-7 - 8 =","a":-15,"cerita":false},{"q":"11 - (-6) =","a":17,"cerita":false},{"q":"-4 - (-9) =","a":5,"cerita":false},{"q":"16 - 14 =","a":2,"cerita":false},{"q":"-13 - 3 =","a":-16,"cerita":false},{"q":"8 - (-10) =","a":18,"cerita":false},{"q":"-6 - 7 =","a":-13,"cerita":false},{"q":"20 - 15 =","a":5,"cerita":false},{"q":"-9 - (-6) =","a":-3,"cerita":false},{"q":"35 - 18 =","a":17,"cerita":false},{"q":"42 - (-15) =","a":57,"cerita":false},{"q":"-25 - 14 =","a":-39,"cerita":false},{"q":"50 - 27 =","a":23,"cerita":false},{"q":"-30 - (-12) =","a":-18,"cerita":false},{"q":"28 - 40 =","a":-12,"cerita":false},{"q":"45 - (-20) =","a":65,"cerita":false},{"q":"-18 - 22 =","a":-40,"cerita":false},{"q":"39 - 16 =","a":23,"cerita":false},{"q":"-40 - (-10) =","a":-30,"cerita":false},{"q":"26 - 34 =","a":-8,"cerita":false},{"q":"48 - (-19) =","a":67,"cerita":false},{"q":"-22 - 28 =","a":-50,"cerita":false},{"q":"31 - 17 =","a":14,"cerita":false},{"q":"-35 - (-15) =","a":-20,"cerita":false},{"q":"44 - 29 =","a":15,"cerita":false},{"q":"20 - (-25) =","a":45,"cerita":false},{"q":"-27 - 13 =","a":-40,"cerita":false},{"q":"37 - 41 =","a":-4,"cerita":false},{"q":"-50 - (-20) =","a":-30,"cerita":false},{"q":"33 - 18 =","a":15,"cerita":false},{"q":"46 - (-14) =","a":60,"cerita":false},{"q":"-19 - 31 =","a":-50,"cerita":false},{"q":"25 - 38 =","a":-13,"cerita":false},{"q":"-42 - (-8) =","a":-34,"cerita":false},{"q":"40 - 16 =","a":24,"cerita":false},{"q":"18 - (-32) =","a":50,"cerita":false},{"q":"-24 - 26 =","a":-50,"cerita":false},{"q":"49 - 21 =","a":28,"cerita":false},{"q":"-36 - (-18) =","a":-18,"cerita":false},{"q":"27 - 39 =","a":-12,"cerita":false},{"q":"50 - (-30) =","a":80,"cerita":false},{"q":"-28 - 17 =","a":-45,"cerita":false},{"q":"34 - 19 =","a":15,"cerita":false},{"q":"-45 - (-25) =","a":-20,"cerita":false},{"q":"41 - 27 =","a":14,"cerita":false},{"q":"22 - (-18) =","a":40,"cerita":false},{"q":"-31 - 29 =","a":-60,"cerita":false},{"q":"48 - 33 =","a":15,"cerita":false},{"q":"-20 - (-40) =","a":20,"cerita":false},{"q":"36 - 15 =","a":21,"cerita":false},{"q":"29 - (-21) =","a":50,"cerita":false},{"q":"-34 - 16 =","a":-50,"cerita":false},{"q":"45 - 50 =","a":-5,"cerita":false},{"q":"-48 - (-12) =","a":-36,"cerita":false},{"q":"38 - 24 =","a":14,"cerita":false},{"q":"19 - (-27) =","a":46,"cerita":false},{"q":"-26 - 35 =","a":-61,"cerita":false},{"q":"44 - 18 =","a":26,"cerita":false},{"q":"-30 - (-45) =","a":15,"cerita":false},{"q":"120 - 85 =","a":35,"cerita":false},{"q":"150 - (-75) =","a":225,"cerita":false},{"q":"-90 - 60 =","a":-150,"cerita":false},{"q":"180 - 135 =","a":45,"cerita":false},{"q":"-110 - (-40) =","a":-70,"cerita":false},{"q":"95 - 160 =","a":-65,"cerita":false},{"q":"200 - (-90) =","a":290,"cerita":false},{"q":"-75 - 125 =","a":-200,"cerita":false},{"q":"140 - 88 =","a":52,"cerita":false},{"q":"-160 - (-20) =","a":-140,"cerita":false},{"q":"170 - 95 =","a":75,"cerita":false},{"q":"130 - (-60) =","a":190,"cerita":false},{"q":"-120 - 45 =","a":-165,"cerita":false},{"q":"155 - 180 =","a":-25,"cerita":false},{"q":"-140 - (-70) =","a":-70,"cerita":false},{"q":"100 - 165 =","a":-65,"cerita":false},{"q":"190 - (-110) =","a":300,"cerita":false},{"q":"-85 - 150 =","a":-235,"cerita":false},{"q":"160 - 125 =","a":35,"cerita":false},{"q":"-200 - (-50) =","a":-150,"cerita":false},{"q":"145 - 98 =","a":47,"cerita":false},{"q":"180 - (-120) =","a":300,"cerita":false},{"q":"-135 - 65 =","a":-200,"cerita":false},{"q":"110 - 175 =","a":-65,"cerita":false},{"q":"-150 - (-90) =","a":-60,"cerita":false},{"q":"130 - 200 =","a":-70,"cerita":false},{"q":"175 - (-85) =","a":260,"cerita":false},{"q":"-95 - 155 =","a":-250,"cerita":false},{"q":"165 - 140 =","a":25,"cerita":false},{"q":"-180 - (-60) =","a":-120,"cerita":false},{"q":"200 - 135 =","a":65,"cerita":false},{"q":"150 - (-100) =","a":250,"cerita":false},{"q":"-160 - 75 =","a":-235,"cerita":false},{"q":"185 - 210 =","a":-25,"cerita":false},{"q":"-170 - (-80) =","a":-90,"cerita":false},{"q":"140 - 195 =","a":-55,"cerita":false},{"q":"190 - (-130) =","a":320,"cerita":false},{"q":"-110 - 165 =","a":-275,"cerita":false},{"q":"155 - 120 =","a":35,"cerita":false},{"q":"-200 - (-90) =","a":-110,"cerita":false},{"q":"175 - 145 =","a":30,"cerita":false},{"q":"160 - (-140) =","a":300,"cerita":false},{"q":"-185 - 95 =","a":-280,"cerita":false},{"q":"130 - 180 =","a":-50,"cerita":false},{"q":"-150 - (-110) =","a":-40,"cerita":false},{"q":"200 - 225 =","a":-25,"cerita":false},{"q":"165 - (-75) =","a":240,"cerita":false},{"q":"-120 - 180 =","a":-300,"cerita":false},{"q":"190 - 155 =","a":35,"cerita":false},{"q":"-210 - (-100) =","a":-110,"cerita":false},{"q":"Suhu pagi hari 12°C. Malam hari suhunya turun 5°C. Berapa suhu malam hari?","a":7,"cerita":true},{"q":"Andi memiliki 15 kelereng. Ia memberikan 6 kelereng kepada temannya. Berapa kelereng Andi sekarang?","a":9,"cerita":true},{"q":"Lift berada di lantai 8 lalu turun 3 lantai. Lift sekarang berada di lantai berapa?","a":5,"cerita":true},{"q":"Seekor ikan berada di kedalaman 5 meter. Ia menyelam lagi 4 meter. Di kedalaman berapa ikan sekarang?","a":-9,"cerita":true},{"q":"Saldo tabungan Rina Rp20.000. Ia menarik Rp7.000. Berapa sisa saldo Rina?","a":13000,"cerita":true},{"q":"Suhu kulkas -2°C, lalu turun 3°C. Berapa suhu kulkas sekarang?","a":-5,"cerita":true},{"q":"Edo melangkah 10 langkah maju, lalu mundur 4 langkah. Di posisi berapa Edo sekarang?","a":6,"cerita":true},{"q":"Ketinggian balon udara 18 meter. Balon turun 6 meter. Berapa ketinggian balon sekarang?","a":12,"cerita":true},{"q":"Suhu ruangan 14°C lalu AC menurunkannya 9°C. Berapa suhu sekarang?","a":5,"cerita":true},{"q":"Budi memiliki 12 permen. Ia kehilangan 5 permen. Berapa sisa permen Budi?","a":7,"cerita":true},{"q":"Penyelam berada di kedalaman -6 meter lalu menyelam lagi 4 meter. Berada di kedalaman berapa?","a":-10,"cerita":true},{"q":"Lift di lantai 5 turun 7 lantai. Lift sekarang berada di lantai berapa?","a":-2,"cerita":true},{"q":"Suhu malam 3°C lalu turun 8°C. Berapa suhu sekarang?","a":-5,"cerita":true},{"q":"Ayah punya Rp18.000 lalu membayar Rp10.000. Sisa uang ayah?","a":8000,"cerita":true},{"q":"Seekor burung terbang di ketinggian 9 meter lalu turun 12 meter. Posisi burung sekarang?","a":-3,"cerita":true},{"q":"Suhu es batu 0°C lalu turun 5°C. Suhu sekarang?","a":-5,"cerita":true},{"q":"Rani berjalan 7 langkah maju lalu mundur 10 langkah. Di posisi berapa Rani?","a":-3,"cerita":true},{"q":"Lift di lantai 12 turun 12 lantai. Sekarang berada di lantai?","a":0,"cerita":true},{"q":"Saldo rekening -Rp5.000 dikurangi Rp3.000. Berapa saldo sekarang?","a":-8000,"cerita":true},{"q":"Suhu air 10°C turun 15°C. Berapa suhu air?","a":-5,"cerita":true},{"q":"Suhu siang hari 32°C. Malam hari suhunya turun 18°C. Berapa suhu malam hari?","a":14,"cerita":true},{"q":"Saldo tabungan Rp45.000. Dina menarik Rp28.000. Berapa sisa saldo Dina?","a":17000,"cerita":true},{"q":"Lift berada di lantai 25 lalu turun 38 lantai. Lift sekarang di lantai berapa?","a":-13,"cerita":true},{"q":"Penyelam berada di kedalaman 20 meter lalu menyelam lagi 35 meter. Berada di kedalaman berapa?","a":-15,"cerita":true},{"q":"Suhu freezer -10°C lalu turun 15°C. Berapa suhu freezer sekarang?","a":-25,"cerita":true},{"q":"Andi memiliki keuntungan Rp30.000 lalu mengalami kerugian Rp45.000. Berapa hasil akhirnya?","a":-15000,"cerita":true},{"q":"Ketinggian pesawat 60 meter lalu turun 85 meter. Pesawat berada di posisi berapa?","a":-25,"cerita":true},{"q":"Saldo rekening -Rp20.000 dikurangi Rp15.000. Berapa saldo sekarang?","a":-35000,"cerita":true},{"q":"Suhu kota A 15°C lalu turun 40°C. Berapa suhu kota A?","a":-25,"cerita":true},{"q":"Lift berada di lantai 18 lalu turun 22 lantai. Sekarang di lantai?","a":-4,"cerita":true},{"q":"Rudi berjalan 50 langkah maju lalu mundur 75 langkah. Posisi akhir Rudi?","a":-25,"cerita":true},{"q":"Suhu malam -5°C lalu turun 25°C. Berapa suhu sekarang?","a":-30,"cerita":true},{"q":"Ayah punya Rp70.000 lalu membayar Rp95.000. Berapa saldo akhir?","a":-25000,"cerita":true},{"q":"Penyelam berada di -30 meter lalu turun 20 meter. Posisi sekarang?","a":-50,"cerita":true},{"q":"Lift di lantai 40 turun 55 lantai. Berada di lantai?","a":-15,"cerita":true},{"q":"Suhu di daerah kutub -25°C. Malam hari suhu turun lagi 40°C. Berapa suhu malam hari?","a":-65,"cerita":true},{"q":"Saldo rekening -Rp75.000 dikurangi Rp60.000. Berapa saldo akhir?","a":-135000,"cerita":true},{"q":"Lift berada di lantai 70 lalu turun 120 lantai. Lift sekarang berada di lantai berapa?","a":-50,"cerita":true},{"q":"Kapal selam berada di kedalaman 50 meter lalu menyelam lagi 140 meter. Di kedalaman berapa sekarang?","a":-90,"cerita":true},{"q":"Suhu ruangan 90°C lalu turun 150°C. Berapa suhu ruangan sekarang?","a":-60,"cerita":true},{"q":"Perusahaan memiliki keuntungan Rp120.000 lalu mengalami kerugian Rp250.000. Berapa hasil akhirnya?","a":-130000,"cerita":true},{"q":"Pesawat terbang di ketinggian 200 meter lalu turun 350 meter. Posisi pesawat sekarang?","a":-150,"cerita":true},{"q":"Suhu kota B -60°C lalu turun 45°C. Berapa suhu kota B?","a":-105,"cerita":true},{"q":"Saldo awal Rp100.000 lalu dibelanjakan Rp275.000. Berapa saldo akhir?","a":-175000,"cerita":true},{"q":"Penyelam berada di -80 meter lalu menyelam lagi 95 meter. Berada di kedalaman berapa?","a":-175,"cerita":true},{"q":"Lift berada di lantai -10 lalu turun 65 lantai. Lift sekarang di lantai?","a":-75,"cerita":true},{"q":"Suhu freezer -120°C lalu turun 35°C. Berapa suhu sekarang?","a":-155,"cerita":true},{"q":"Rudi berjalan 150 langkah maju lalu mundur 275 langkah. Posisi akhir?","a":-125,"cerita":true},{"q":"Kerugian perusahaan Rp180.000 dikurangi kerugian Rp95.000. Total kerugian?","a":-275000,"cerita":true},{"q":"Suhu siang 110°C lalu turun 185°C. Suhu malam?","a":-75,"cerita":true},{"q":"Dani memiliki 30 kelereng lalu memberikan 12 kepada temannya. Berapa sisa kelereng Dani?","a":18,"cerita":true},{"q":"Suhu di kota A adalah −5°C lalu turun 3°C. Berapa suhu sekarang?","a":-8,"cerita":true},{"q":"Rina mempunyai 45 buku lalu meminjamkan 20 buku. Berapa sisa buku Rina?","a":25,"cerita":true},{"q":"Penyelam berada di −20 meter lalu turun 8 meter. Berapa posisi penyelam sekarang?","a":-28,"cerita":true},{"q":"Tia memiliki 60 pensil lalu memberikan 25 pensil. Berapa sisa pensil Tia?","a":35,"cerita":true},{"q":"Suhu freezer −15°C lalu turun 7°C. Berapa suhu sekarang?","a":-22,"cerita":true},{"q":"Budi mempunyai 50 kelereng lalu memberikan 18 kelereng. Berapa sisa kelereng Budi?","a":32,"cerita":true},{"q":"Seekor ikan berada di −30 meter lalu turun 10 meter. Berapa posisi ikan sekarang?","a":-40,"cerita":true},{"q":"Sinta memiliki 72 stiker lalu memberikan 22 stiker. Berapa sisa stiker Sinta?","a":50,"cerita":true},{"q":"Suhu malam −12°C lalu turun 5°C. Berapa suhu sekarang?","a":-17,"cerita":true},{"q":"Tono mempunyai 80 buku lalu memberikan 35 buku. Berapa sisa buku Tono?","a":45,"cerita":true},{"q":"Penyelam berada di −45 meter lalu turun 15 meter. Berapa posisi penyelam sekarang?","a":-60,"cerita":true},{"q":"Ayah memiliki 90 apel lalu menjual 40 apel. Berapa sisa apel Ayah?","a":50,"cerita":true},{"q":"Suhu kota −18°C lalu turun 8°C. Berapa suhu sekarang?","a":-26,"cerita":true},{"q":"Dani mempunyai 65 balon lalu memberikan 20 balon. Berapa sisa balon Dani?","a":45,"cerita":true},{"q":"Seekor ikan berada di −50 meter lalu turun 12 meter. Berapa posisi ikan sekarang?","a":-62,"cerita":true},{"q":"Rina memiliki 55 buku lalu meminjamkan 15 buku. Berapa sisa buku Rina?","a":40,"cerita":true},{"q":"Suhu freezer −20°C lalu turun 10°C. Berapa suhu sekarang?","a":-30,"cerita":true},{"q":"Budi mempunyai 100 kelereng lalu memberikan 45 kelereng. Berapa sisa kelereng Budi?","a":55,"cerita":true},{"q":"Penyelam berada di −36 meter lalu turun 16 meter. Berapa posisi penyelam sekarang?","a":-52,"cerita":true},{"q":"Tia memiliki 75 stiker lalu memberikan 25 stiker. Berapa sisa stiker Tia?","a":50,"cerita":true},{"q":"Suhu malam −25°C lalu turun 7°C. Berapa suhu sekarang?","a":-32,"cerita":true},{"q":"Sinta mempunyai 68 buku lalu meminjamkan 18 buku. Berapa sisa buku Sinta?","a":50,"cerita":true},{"q":"Seekor ikan berada di −42 meter lalu turun 8 meter. Berapa posisi ikan sekarang?","a":-50,"cerita":true},{"q":"Ayah memiliki 120 apel lalu menjual 60 apel. Berapa sisa apel Ayah?","a":60,"cerita":true},{"q":"Suhu kota −14°C lalu turun 4°C. Berapa suhu sekarang?","a":-18,"cerita":true},{"q":"Dani mempunyai 88 pensil lalu memberikan 38 pensil. Berapa sisa pensil Dani?","a":50,"cerita":true},{"q":"Penyelam berada di −60 meter lalu turun 20 meter. Berapa posisi penyelam sekarang?","a":-80,"cerita":true},{"q":"Rina memiliki 95 buku lalu meminjamkan 45 buku. Berapa sisa buku Rina?","a":50,"cerita":true},{"q":"Suhu freezer −30°C lalu turun 15°C. Berapa suhu sekarang?","a":-45,"cerita":true},{"q":"Tono mempunyai 70 balon lalu memberikan 20 balon. Berapa sisa balon Tono?","a":50,"cerita":true},{"q":"Seekor ikan berada di −55 meter lalu turun 5 meter. Berapa posisi ikan sekarang?","a":-60,"cerita":true},{"q":"Sinta memiliki 90 stiker lalu memberikan 35 stiker. Berapa sisa stiker Sinta?","a":55,"cerita":true},{"q":"Suhu malam −16°C lalu turun 6°C. Berapa suhu sekarang?","a":-22,"cerita":true},{"q":"Budi mempunyai 72 buku lalu meminjamkan 22 buku. Berapa sisa buku Budi?","a":50,"cerita":true},{"q":"Dani memiliki 84 apel lalu menjual 24 apel. Berapa sisa apel Dani?","a":60,"cerita":true},{"q":"Suhu kota −22°C lalu turun 12°C. Berapa suhu sekarang?","a":-34,"cerita":true},{"q":"Rina mempunyai 66 pensil lalu memberikan 16 pensil. Berapa sisa pensil Rina?","a":50,"cerita":true},{"q":"Penyelam berada di −48 meter lalu turun 18 meter. Berapa posisi penyelam sekarang?","a":-66,"cerita":true},{"q":"Tia memiliki 58 buku lalu meminjamkan 18 buku. Berapa sisa buku Tia?","a":40,"cerita":true},{"q":"Suhu freezer −24°C lalu turun 9°C. Berapa suhu sekarang?","a":-33,"cerita":true},{"q":"Budi mempunyai 77 kelereng lalu memberikan 27 kelereng. Berapa sisa kelereng Budi?","a":50,"cerita":true},{"q":"Seekor ikan berada di −70 meter lalu turun 20 meter. Berapa posisi ikan sekarang?","a":-90,"cerita":true},{"q":"Sinta memiliki 63 stiker lalu memberikan 13 stiker. Berapa sisa stiker Sinta?","a":50,"cerita":true},{"q":"Suhu malam −28°C lalu turun 8°C. Berapa suhu sekarang?","a":-36,"cerita":true},{"q":"Ayah mempunyai 92 apel lalu menjual 32 apel. Berapa sisa apel Ayah?","a":60,"cerita":true},{"q":"Dani memiliki 74 buku lalu meminjamkan 24 buku. Berapa sisa buku Dani?","a":50,"cerita":true},{"q":"Penyelam berada di −80 meter lalu turun 30 meter. Berapa posisi penyelam sekarang?","a":-110,"cerita":true},{"q":"Tia memiliki 69 pensil lalu memberikan 19 pensil. Berapa sisa pensil Tia?","a":50,"cerita":true},{"q":"Suhu kota −35°C lalu turun 10°C. Berapa suhu sekarang?","a":-45,"cerita":true},{"q":"Budi mempunyai 83 kelereng lalu memberikan 33 kelereng. Berapa sisa kelereng Budi?","a":50,"cerita":true},{"q":"Seekor ikan berada di −64 meter lalu turun 14 meter. Berapa posisi ikan sekarang?","a":-78,"cerita":true},{"q":"Sinta memiliki 97 buku lalu meminjamkan 47 buku. Berapa sisa buku Sinta?","a":50,"cerita":true},{"q":"Suhu freezer −26°C lalu turun 6°C. Berapa suhu sekarang?","a":-32,"cerita":true},{"q":"Ayah memiliki 88 apel lalu menjual 38 apel. Berapa sisa apel Ayah?","a":50,"cerita":true},{"q":"Dani mempunyai 73 balon lalu memberikan 23 balon. Berapa sisa balon Dani?","a":50,"cerita":true},{"q":"Penyelam berada di −58 meter lalu turun 8 meter. Berapa posisi penyelam sekarang?","a":-66,"cerita":true},{"q":"Tia memiliki 91 stiker lalu memberikan 41 stiker. Berapa sisa stiker Tia?","a":50,"cerita":true},{"q":"Suhu malam −32°C lalu turun 12°C. Berapa suhu sekarang?","a":-44,"cerita":true},{"q":"Budi mempunyai 64 buku lalu meminjamkan 14 buku. Berapa sisa buku Budi?","a":50,"cerita":true},{"q":"Rina memiliki 79 apel lalu menjual 29 apel. Berapa sisa apel Rina?","a":50,"cerita":true},{"q":"Suhu kota −40°C lalu turun 15°C. Berapa suhu sekarang?","a":-55,"cerita":true},{"q":"Dani mempunyai 82 pensil lalu memberikan 32 pensil. Berapa sisa pensil Dani?","a":50,"cerita":true},{"q":"Seekor ikan berada di −72 meter lalu turun 22 meter. Berapa posisi ikan sekarang?","a":-94,"cerita":true},{"q":"Sinta memiliki 57 buku lalu meminjamkan 7 buku. Berapa sisa buku Sinta?","a":50,"cerita":true},{"q":"Suhu freezer −19°C lalu turun 9°C. Berapa suhu sekarang?","a":-28,"cerita":true},{"q":"Ayah mempunyai 96 apel lalu menjual 46 apel. Berapa sisa apel Ayah?","a":50,"cerita":true},{"q":"Penyelam berada di −90 meter lalu turun 40 meter. Berapa posisi penyelam sekarang?","a":-130,"cerita":true},{"q":"Tia memiliki 76 stiker lalu memberikan 26 stiker. Berapa sisa stiker Tia?","a":50,"cerita":true},{"q":"Suhu malam −21°C lalu turun 11°C. Berapa suhu sekarang?","a":-32,"cerita":true},{"q":"Budi mempunyai 68 buku lalu meminjamkan 18 buku. Berapa sisa buku Budi?","a":50,"cerita":true},{"q":"Seekor ikan berada di −44 meter lalu turun 6 meter. Berapa posisi ikan sekarang?","a":-50,"cerita":true},{"q":"Rina memiliki 93 apel lalu menjual 43 apel. Berapa sisa apel Rina?","a":50,"cerita":true},{"q":"Suhu kota −27°C lalu turun 7°C. Berapa suhu sekarang?","a":-34,"cerita":true},{"q":"Dani mempunyai 85 pensil lalu memberikan 35 pensil. Berapa sisa pensil Dani?","a":50,"cerita":true},{"q":"Penyelam berada di −62 meter lalu turun 12 meter. Berapa posisi penyelam sekarang?","a":-74,"cerita":true},{"q":"Tia memiliki 71 buku lalu meminjamkan 21 buku. Berapa sisa buku Tia?","a":50,"cerita":true},{"q":"Suhu freezer −29°C lalu turun 14°C. Berapa suhu sekarang?","a":-43,"cerita":true},{"q":"Sinta memiliki 94 stiker lalu memberikan 44 stiker. Berapa sisa stiker Sinta?","a":50,"cerita":true},{"q":"Seekor ikan berada di −54 meter lalu turun 4 meter. Berapa posisi ikan sekarang?","a":-58,"cerita":true},{"q":"Ayah mempunyai 87 apel lalu menjual 37 apel. Berapa sisa apel Ayah?","a":50,"cerita":true},{"q":"Suhu malam −33°C lalu turun 13°C. Berapa suhu sekarang?","a":-46,"cerita":true},{"q":"Budi mempunyai 59 buku lalu meminjamkan 9 buku. Berapa sisa buku Budi?","a":50,"cerita":true},{"q":"Penyelam berada di −74 meter lalu turun 24 meter. Berapa posisi penyelam sekarang?","a":-98,"cerita":true},{"q":"Dani memiliki 98 pensil lalu memberikan 48 pensil. Berapa sisa pensil Dani?","a":50,"cerita":true},{"q":"Suhu kota −17°C lalu turun 7°C. Berapa suhu sekarang?","a":-24,"cerita":true},{"q":"Tia memiliki 89 stiker lalu memberikan 39 stiker. Berapa sisa stiker Tia?","a":50,"cerita":true},{"q":"Seekor ikan berada di −66 meter lalu turun 16 meter. Berapa posisi ikan sekarang?","a":-82,"cerita":true},{"q":"Sinta memiliki 81 buku lalu meminjamkan 31 buku. Berapa sisa buku Sinta?","a":50,"cerita":true},{"q":"Suhu freezer −23°C lalu turun 3°C. Berapa suhu sekarang?","a":-26,"cerita":true},{"q":"Ayah mempunyai 78 apel lalu menjual 28 apel. Berapa sisa apel Ayah?","a":50,"cerita":true},{"q":"Penyelam berada di −52 meter lalu turun 2 meter. Berapa posisi penyelam sekarang?","a":-54,"cerita":true},{"q":"Dani mempunyai 67 balon lalu memberikan 17 balon. Berapa sisa balon Dani?","a":50,"cerita":true},{"q":"Suhu malam −31°C lalu turun 6°C. Berapa suhu sekarang?","a":-37,"cerita":true},{"q":"Budi mempunyai 86 buku lalu meminjamkan 36 buku. Berapa sisa buku Budi?","a":50,"cerita":true},{"q":"Seekor ikan berada di −46 meter lalu turun 14 meter. Berapa posisi ikan sekarang?","a":-60,"cerita":true},{"q":"Rina memiliki 99 apel lalu menjual 49 apel. Berapa sisa apel Rina?","a":50,"cerita":true},{"q":"Suhu kota −38°C lalu turun 18°C. Berapa suhu sekarang?","a":-56,"cerita":true},{"q":"Tia memiliki 62 pensil lalu memberikan 12 pensil. Berapa sisa pensil Tia?","a":50,"cerita":true},{"q":"Penyelam berada di −100 meter lalu turun 50 meter. Berapa posisi penyelam sekarang?","a":-150,"cerita":true}],"3":[{"q":"3 × (-2) =","a":-6,"cerita":false},{"q":"-4 × 5 =","a":-20,"cerita":false},{"q":"6 × (-3) =","a":-18,"cerita":false},{"q":"-2 × 7 =","a":-14,"cerita":false},{"q":"8 × (-1) =","a":-8,"cerita":false},{"q":"-5 × 4 =","a":-20,"cerita":false},{"q":"9 × (-2) =","a":-18,"cerita":false},{"q":"-6 × 3 =","a":-18,"cerita":false},{"q":"2 × (-8) =","a":-16,"cerita":false},{"q":"-7 × 2 =","a":-14,"cerita":false},{"q":"4 × (-6) =","a":-24,"cerita":false},{"q":"-3 × 5 =","a":-15,"cerita":false},{"q":"10 × (-1) =","a":-10,"cerita":false},{"q":"-8 × 2 =","a":-16,"cerita":false},{"q":"7 × (-4) =","a":-28,"cerita":false},{"q":"-9 × 1 =","a":-9,"cerita":false},{"q":"5 × (-5) =","a":-25,"cerita":false},{"q":"-2 × 9 =","a":-18,"cerita":false},{"q":"6 × (-6) =","a":-36,"cerita":false},{"q":"-4 × 4 =","a":-16,"cerita":false},{"q":"8 × (-3) =","a":-24,"cerita":false},{"q":"-5 × 6 =","a":-30,"cerita":false},{"q":"9 × (-4) =","a":-36,"cerita":false},{"q":"-7 × 3 =","a":-21,"cerita":false},{"q":"2 × (-10) =","a":-20,"cerita":false},{"q":"-6 × 5 =","a":-30,"cerita":false},{"q":"4 × (-7) =","a":-28,"cerita":false},{"q":"-8 × 3 =","a":-24,"cerita":false},{"q":"10 × (-2) =","a":-20,"cerita":false},{"q":"-9 × 2 =","a":-18,"cerita":false},{"q":"3 × (-9) =","a":-27,"cerita":false},{"q":"-4 × 6 =","a":-24,"cerita":false},{"q":"7 × (-5) =","a":-35,"cerita":false},{"q":"-10 × 1 =","a":-10,"cerita":false},{"q":"5 × (-8) =","a":-40,"cerita":false},{"q":"-2 × 7 =","a":-14,"cerita":false},{"q":"6 × (-4) =","a":-24,"cerita":false},{"q":"-3 × 8 =","a":-24,"cerita":false},{"q":"9 × (-3) =","a":-27,"cerita":false},{"q":"-5 × 4 =","a":-20,"cerita":false},{"q":"8 × (-2) =","a":-16,"cerita":false},{"q":"-6 × 3 =","a":-18,"cerita":false},{"q":"7 × (-6) =","a":-42,"cerita":false},{"q":"-4 × 5 =","a":-20,"cerita":false},{"q":"10 × (-3) =","a":-30,"cerita":false},{"q":"-8 × 2 =","a":-16,"cerita":false},{"q":"6 × (-7) =","a":-42,"cerita":false},{"q":"-9 × 3 =","a":-27,"cerita":false},{"q":"5 × (-4) =","a":-20,"cerita":false},{"q":"-2 × 10 =","a":-20,"cerita":false},{"q":"12 × (-4) =","a":-48,"cerita":false},{"q":"-15 × 3 =","a":-45,"cerita":false},{"q":"18 × (-5) =","a":-90,"cerita":false},{"q":"-20 × 4 =","a":-80,"cerita":false},{"q":"25 × (-2) =","a":-50,"cerita":false},{"q":"-14 × 6 =","a":-84,"cerita":false},{"q":"30 × (-3) =","a":-90,"cerita":false},{"q":"-16 × 5 =","a":-80,"cerita":false},{"q":"22 × (-4) =","a":-88,"cerita":false},{"q":"-18 × 4 =","a":-72,"cerita":false},{"q":"35 × (-2) =","a":-70,"cerita":false},{"q":"-21 × 3 =","a":-63,"cerita":false},{"q":"28 × (-5) =","a":-140,"cerita":false},{"q":"-24 × 4 =","a":-96,"cerita":false},{"q":"40 × (-3) =","a":-120,"cerita":false},{"q":"-17 × 6 =","a":-102,"cerita":false},{"q":"32 × (-4) =","a":-128,"cerita":false},{"q":"-25 × 5 =","a":-125,"cerita":false},{"q":"45 × (-2) =","a":-90,"cerita":false},{"q":"-30 × 3 =","a":-90,"cerita":false},{"q":"27 × (-6) =","a":-162,"cerita":false},{"q":"-22 × 4 =","a":-88,"cerita":false},{"q":"36 × (-5) =","a":-180,"cerita":false},{"q":"-19 × 6 =","a":-114,"cerita":false},{"q":"50 × (-4) =","a":-200,"cerita":false},{"q":"-28 × 5 =","a":-140,"cerita":false},{"q":"33 × (-3) =","a":-99,"cerita":false},{"q":"-35 × 4 =","a":-140,"cerita":false},{"q":"48 × (-2) =","a":-96,"cerita":false},{"q":"-40 × 3 =","a":-120,"cerita":false},{"q":"26 × (-7) =","a":-182,"cerita":false},{"q":"-24 × 5 =","a":-120,"cerita":false},{"q":"42 × (-4) =","a":-168,"cerita":false},{"q":"-32 × 6 =","a":-192,"cerita":false},{"q":"55 × (-3) =","a":-165,"cerita":false},{"q":"-18 × 8 =","a":-144,"cerita":false},{"q":"60 × (-2) =","a":-120,"cerita":false},{"q":"-27 × 5 =","a":-135,"cerita":false},{"q":"44 × (-6) =","a":-264,"cerita":false},{"q":"-45 × 4 =","a":-180,"cerita":false},{"q":"38 × (-5) =","a":-190,"cerita":false},{"q":"-36 × 3 =","a":-108,"cerita":false},{"q":"49 × (-4) =","a":-196,"cerita":false},{"q":"-20 × 7 =","a":-140,"cerita":false},{"q":"52 × (-3) =","a":-156,"cerita":false},{"q":"-34 × 6 =","a":-204,"cerita":false},{"q":"46 × (-5) =","a":-230,"cerita":false},{"q":"-28 × 7 =","a":-196,"cerita":false},{"q":"58 × (-2) =","a":-116,"cerita":false},{"q":"-50 × 4 =","a":-200,"cerita":false},{"q":"75 × (-6) =","a":-450,"cerita":false},{"q":"-80 × 7 =","a":-560,"cerita":false},{"q":"120 × (-4) =","a":-480,"cerita":false},{"q":"-95 × 6 =","a":-570,"cerita":false},{"q":"150 × (-3) =","a":-450,"cerita":false},{"q":"-110 × 5 =","a":-550,"cerita":false},{"q":"200 × (-4) =","a":-800,"cerita":false},{"q":"-135 × 6 =","a":-810,"cerita":false},{"q":"175 × (-2) =","a":-350,"cerita":false},{"q":"-160 × 5 =","a":-800,"cerita":false},{"q":"90 × (-8) =","a":-720,"cerita":false},{"q":"-140 × 6 =","a":-840,"cerita":false},{"q":"220 × (-3) =","a":-660,"cerita":false},{"q":"(-2) × (-3) = …","a":6,"cerita":false},{"q":"(-4) × (-5) = …","a":20,"cerita":false},{"q":"(-6) × (-2) = …","a":12,"cerita":false},{"q":"(-7) × (-1) = …","a":7,"cerita":false},{"q":"(-8) × (-3) = …","a":24,"cerita":false},{"q":"(-9) × (-2) = …","a":18,"cerita":false},{"q":"(-10) × (-4) = …","a":40,"cerita":false},{"q":"(-3) × (-3) = …","a":9,"cerita":false},{"q":"(-5) × (-6) = …","a":30,"cerita":false},{"q":"(-4) × (-7) = …","a":28,"cerita":false},{"q":"(-2) × (-8) = …","a":16,"cerita":false},{"q":"(-1) × (-9) = …","a":9,"cerita":false},{"q":"(-6) × (-6) = …","a":36,"cerita":false},{"q":"(-7) × (-5) = …","a":35,"cerita":false},{"q":"(-8) × (-4) = …","a":32,"cerita":false},{"q":"(-9) × (-3) = …","a":27,"cerita":false},{"q":"(-11) × (-2) = …","a":22,"cerita":false},{"q":"(-12) × (-1) = …","a":12,"cerita":false},{"q":"(-5) × (-5) = …","a":25,"cerita":false},{"q":"(-10) × (-2) = …","a":20,"cerita":false},{"q":"(-12) × (-15) = …","a":180,"cerita":false},{"q":"(-14) × (-16) = …","a":224,"cerita":false},{"q":"(-18) × (-11) = …","a":198,"cerita":false},{"q":"(-20) × (-13) = …","a":260,"cerita":false},{"q":"(-25) × (-12) = …","a":300,"cerita":false},{"q":"(-30) × (-14) = …","a":420,"cerita":false},{"q":"(-22) × (-18) = …","a":396,"cerita":false},{"q":"(-35) × (-15) = …","a":525,"cerita":false},{"q":"(-40) × (-20) = …","a":800,"cerita":false},{"q":"(-45) × (-25) = …","a":1125,"cerita":false},{"q":"(-50) × (-30) = …","a":1500,"cerita":false},{"q":"(-60) × (-12) = …","a":720,"cerita":false},{"q":"(-75) × (-16) = …","a":1200,"cerita":false},{"q":"(-80) × (-25) = …","a":2000,"cerita":false},{"q":"(-90) × (-15) = …","a":1350,"cerita":false},{"q":"(-100) × (-40) = …","a":4000,"cerita":false},{"q":"(-120) × (-35) = …","a":4200,"cerita":false},{"q":"(-150) × (-20) = …","a":3000,"cerita":false},{"q":"(-200) × (-25) = …","a":5000,"cerita":false},{"q":"(-250) × (-30) = …","a":7500,"cerita":false},{"q":"Suhu turun 2°C setiap jam. Setelah 3 jam, berapa perubahan suhu?","a":-6,"cerita":true},{"q":"Andi rugi Rp5.000 setiap hari selama 4 hari. Berapa total kerugian Andi?","a":-20000,"cerita":true},{"q":"Seekor kepiting turun 2 meter setiap menit selama 5 menit. Berapa total penurunan?","a":-10,"cerita":true},{"q":"Lift turun 3 lantai setiap kali rusak. Jika terjadi 4 kali, berapa total lantai turun?","a":-12,"cerita":true},{"q":"Seorang penyelam turun 4 meter setiap menit selama 3 menit. Berapa total kedalaman?","a":-12,"cerita":true},{"q":"Suhu kulkas turun 1°C setiap jam selama 6 jam. Berapa perubahan suhu?","a":-6,"cerita":true},{"q":"Budi kehilangan 2 kelereng setiap hari selama 7 hari. Berapa total kelereng hilang?","a":-14,"cerita":true},{"q":"Seekor burung turun 5 meter setiap kali hinggap. Jika terjadi 2 kali, berapa perubahan tinggi?","a":-10,"cerita":true},{"q":"Saldo berkurang Rp10.000 setiap minggu selama 3 minggu. Berapa total pengurangan saldo?","a":-30000,"cerita":true},{"q":"Sebuah lift turun 2 lantai sebanyak 6 kali. Berapa total lantai turun?","a":-12,"cerita":true},{"q":"Suhu turun 3°C setiap malam selama 5 malam. Berapa total perubahan suhu?","a":-15,"cerita":true},{"q":"Penyelam turun 6 meter setiap menit selama 2 menit. Total kedalaman?","a":-12,"cerita":true},{"q":"Edo mundur 4 langkah sebanyak 4 kali. Posisi akhir?","a":-16,"cerita":true},{"q":"Kerugian toko Rp7.000 per hari selama 5 hari. Total kerugian?","a":-35000,"cerita":true},{"q":"Seekor ikan turun 3 meter sebanyak 3 kali. Total penurunan?","a":-9,"cerita":true},{"q":"Lift turun 1 lantai sebanyak 8 kali. Total lantai turun?","a":-8,"cerita":true},{"q":"Suhu naik 2°C setiap jam selama 4 jam. Perubahan suhu?","a":8,"cerita":true},{"q":"Rina kehilangan 5 poin sebanyak 2 kali. Total poin?","a":-10,"cerita":true},{"q":"Penyelam turun 10 meter sebanyak 2 kali. Total?","a":-20,"cerita":true},{"q":"Saldo berkurang Rp2.000 sebanyak 9 kali. Total?","a":-18000,"cerita":true},{"q":"Suhu turun 5°C setiap jam selama 6 jam. Berapa total perubahan suhu?","a":-30,"cerita":true},{"q":"Sebuah toko rugi Rp20.000 setiap hari selama 7 hari. Total kerugian?","a":-140000,"cerita":true},{"q":"Penyelam turun 8 meter setiap menit selama 5 menit. Total kedalaman?","a":-40,"cerita":true},{"q":"Lift turun 4 lantai setiap kali selama 9 kali. Total lantai?","a":-36,"cerita":true},{"q":"Suhu freezer turun 6°C setiap jam selama 8 jam. Berapa perubahan suhu?","a":-48,"cerita":true},{"q":"Saldo bank berkurang Rp15.000 per minggu selama 4 minggu. Total?","a":-60000,"cerita":true},{"q":"Seekor ikan turun 12 meter setiap kali selama 3 kali. Total?","a":-36,"cerita":true},{"q":"Rudi mundur 10 langkah sebanyak 6 kali. Posisi akhir?","a":-60,"cerita":true},{"q":"Kerugian perusahaan Rp25.000 per hari selama 8 hari. Total?","a":-200000,"cerita":true},{"q":"Lift turun 7 lantai sebanyak 5 kali. Total?","a":-35,"cerita":true},{"q":"Suhu turun 9°C setiap malam selama 4 malam. Total?","a":-36,"cerita":true},{"q":"Penyelam turun 15 meter setiap menit selama 3 menit. Total?","a":-45,"cerita":true},{"q":"Edo kehilangan 20 poin sebanyak 7 kali. Total?","a":-140,"cerita":true},{"q":"Saldo berkurang Rp30.000 sebanyak 6 kali. Total?","a":-180000,"cerita":true},{"q":"Seekor burung turun 14 meter sebanyak 4 kali. Total?","a":-56,"cerita":true},{"q":"Suhu naik 12°C setiap jam selama 5 jam. Perubahan?","a":60,"cerita":true},{"q":"Lift turun 11 lantai sebanyak 3 kali. Total?","a":-33,"cerita":true},{"q":"Kerugian Rp40.000 per hari selama 5 hari. Total?","a":-200000,"cerita":true},{"q":"Penyelam turun 18 meter sebanyak 4 kali. Total?","a":-72,"cerita":true},{"q":"Saldo berkurang Rp25.000 selama 8 kali. Total?","a":-200000,"cerita":true},{"q":"Suhu turun 15°C setiap jam selama 8 jam. Berapa total perubahan suhu?","a":-120,"cerita":true},{"q":"Perusahaan rugi Rp75.000 per hari selama 12 hari. Total kerugian?","a":-900000,"cerita":true},{"q":"Kapal selam turun 25 meter setiap menit selama 10 menit. Total kedalaman?","a":-250,"cerita":true},{"q":"Lift turun 18 lantai sebanyak 7 kali. Total lantai?","a":-126,"cerita":true},{"q":"Suhu di kutub turun 20°C setiap malam selama 9 malam. Total?","a":-180,"cerita":true},{"q":"Saldo rekening berkurang Rp120.000 setiap bulan selama 6 bulan. Total?","a":-720000,"cerita":true},{"q":"Penyelam turun 30 meter sebanyak 8 kali. Total?","a":-240,"cerita":true},{"q":"Lift turun 22 lantai sebanyak 9 kali. Total?","a":-198,"cerita":true},{"q":"Suhu freezer turun 35°C setiap jam selama 5 jam. Total?","a":-175,"cerita":true},{"q":"Kapal selam turun 45 meter selama 6 menit. Total?","a":-270,"cerita":true},{"q":"Penyelam turun 60 meter sebanyak 7 kali. Total?","a":-420,"cerita":true},{"q":"Suhu turun 40°C setiap malam selama 8 malam. Total?","a":-320,"cerita":true},{"q":"Lift turun 25 lantai sebanyak 12 kali. Total?","a":-300,"cerita":true},{"q":"Suhu naik 50°C setiap jam selama 6 jam. Total perubahan?","a":300,"cerita":true},{"q":"Penyelam turun 80 meter sebanyak 5 kali. Total?","a":-400,"cerita":true},{"q":"Suhu turun 70°C selama 4 malam. Total?","a":-280,"cerita":true},{"q":"Ayah membeli 6 kotak pensil. Setiap kotak berisi 5 pensil. Berapa jumlah pensil semuanya?","a":30,"cerita":true},{"q":"Suhu turun −4°C setiap jam selama 5 jam. Berapa total perubahan suhu?","a":-20,"cerita":true},{"q":"Ada 7 rak buku. Setiap rak berisi 9 buku. Berapa jumlah buku semuanya?","a":63,"cerita":true},{"q":"Penyelam turun −6 meter setiap menit selama 4 menit. Berapa perubahan posisi penyelam?","a":-24,"cerita":true},{"q":"Ibu membeli 8 bungkus roti. Setiap bungkus berisi 6 roti. Berapa jumlah roti semuanya?","a":48,"cerita":true},{"q":"Seekor ikan turun −5 meter setiap menit selama 7 menit. Berapa perubahan posisi ikan?","a":-35,"cerita":true},{"q":"Ada 9 kandang ayam. Setiap kandang berisi 8 ayam. Berapa jumlah ayam semuanya?","a":72,"cerita":true},{"q":"Suhu freezer turun −3°C setiap jam selama 9 jam. Berapa total perubahan suhu?","a":-27,"cerita":true},{"q":"Ayah membeli 10 kotak apel. Setiap kotak berisi 4 apel. Berapa jumlah apel semuanya?","a":40,"cerita":true},{"q":"Penyelam turun −8 meter setiap menit selama 5 menit. Berapa perubahan posisi penyelam?","a":-40,"cerita":true},{"q":"Ada 12 meja. Setiap meja memiliki 4 kursi. Berapa jumlah kursi semuanya?","a":48,"cerita":true},{"q":"Suhu malam turun −7°C setiap hari selama 6 hari. Berapa total perubahan suhu?","a":-42,"cerita":true},{"q":"Ibu membeli 5 pak susu. Setiap pak berisi 12 susu. Berapa jumlah susu semuanya?","a":60,"cerita":true},{"q":"Seekor ikan turun −9 meter setiap menit selama 4 menit. Berapa perubahan posisi ikan?","a":-36,"cerita":true},{"q":"Ada 11 rak sepatu. Setiap rak berisi 5 sepatu. Berapa jumlah sepatu semuanya?","a":55,"cerita":true},{"q":"Suhu kota turun −10°C setiap malam selama 3 malam. Berapa total perubahan suhu?","a":-30,"cerita":true},{"q":"Ayah membeli 7 dus minuman. Setiap dus berisi 9 botol. Berapa jumlah botol semuanya?","a":63,"cerita":true},{"q":"Penyelam turun −12 meter setiap menit selama 2 menit. Berapa perubahan posisi penyelam?","a":-24,"cerita":true},{"q":"Ada 6 kandang kambing. Setiap kandang berisi 8 kambing. Berapa jumlah kambing semuanya?","a":48,"cerita":true},{"q":"Suhu freezer turun −11°C setiap jam selama 5 jam. Berapa total perubahan suhu?","a":-55,"cerita":true},{"q":"Ibu membeli 9 kotak cokelat. Setiap kotak berisi 7 cokelat. Berapa jumlah cokelat semuanya?","a":63,"cerita":true},{"q":"Seekor ikan turun −14 meter setiap menit selama 3 menit. Berapa perubahan posisi ikan?","a":-42,"cerita":true},{"q":"Ada 8 rak tas. Setiap rak berisi 10 tas. Berapa jumlah tas semuanya?","a":80,"cerita":true},{"q":"Suhu malam turun −6°C setiap hari selama 8 hari. Berapa total perubahan suhu?","a":-48,"cerita":true},{"q":"Ayah membeli 12 bungkus mie instan. Setiap bungkus berisi 5 mie instan. Berapa jumlah mie instan semuanya?","a":60,"cerita":true},{"q":"Penyelam turun −15 meter setiap menit selama 2 menit. Berapa perubahan posisi penyelam?","a":-30,"cerita":true},{"q":"Ada 10 rak buku. Setiap rak berisi 11 buku. Berapa jumlah buku semuanya?","a":110,"cerita":true},{"q":"Suhu kota turun −8°C setiap malam selama 7 malam. Berapa total perubahan suhu?","a":-56,"cerita":true},{"q":"Ibu membeli 6 kotak pensil warna. Setiap kotak berisi 9 pensil warna. Berapa jumlah semuanya?","a":54,"cerita":true},{"q":"Seekor ikan turun −16 meter setiap menit selama 4 menit. Berapa perubahan posisi ikan?","a":-64,"cerita":true},{"q":"Ada 7 kandang kelinci. Setiap kandang berisi 12 kelinci. Berapa jumlah kelinci semuanya?","a":84,"cerita":true},{"q":"Suhu freezer turun −13°C setiap jam selama 4 jam. Berapa total perubahan suhu?","a":-52,"cerita":true},{"q":"Ayah membeli 11 pak telur. Setiap pak berisi 6 telur. Berapa jumlah telur semuanya?","a":66,"cerita":true},{"q":"Penyelam turun −18 meter setiap menit selama 3 menit. Berapa perubahan posisi penyelam?","a":-54,"cerita":true},{"q":"Ada 9 rak buku. Setiap rak berisi 12 buku. Berapa jumlah buku semuanya?","a":108,"cerita":true},{"q":"Ibu membeli 8 dus minuman. Setiap dus berisi 7 botol. Berapa jumlah botol semuanya?","a":56,"cerita":true},{"q":"Suhu malam turun −9°C setiap hari selama 5 hari. Berapa total perubahan suhu?","a":-45,"cerita":true},{"q":"Ada 13 meja. Setiap meja memiliki 4 kursi. Berapa jumlah kursi semuanya?","a":52,"cerita":true},{"q":"Penyelam turun −20 meter setiap menit selama 2 menit. Berapa perubahan posisi penyelam?","a":-40,"cerita":true},{"q":"Ayah membeli 7 kotak apel. Setiap kotak berisi 8 apel. Berapa jumlah apel semuanya?","a":56,"cerita":true},{"q":"Seekor ikan turun −11 meter setiap menit selama 6 menit. Berapa perubahan posisi ikan?","a":-66,"cerita":true},{"q":"Ada 12 kandang ayam. Setiap kandang berisi 6 ayam. Berapa jumlah ayam semuanya?","a":72,"cerita":true},{"q":"Suhu freezer turun −5°C setiap jam selama 10 jam. Berapa total perubahan suhu?","a":-50,"cerita":true},{"q":"Ibu membeli 9 pak roti. Setiap pak berisi 8 roti. Berapa jumlah roti semuanya?","a":72,"cerita":true},{"q":"Penyelam turun −7 meter setiap menit selama 9 menit. Berapa perubahan posisi penyelam?","a":-63,"cerita":true},{"q":"Ada 14 rak buku. Setiap rak berisi 5 buku. Berapa jumlah buku semuanya?","a":70,"cerita":true},{"q":"Suhu malam turun −12°C setiap hari selama 4 hari. Berapa total perubahan suhu?","a":-48,"cerita":true},{"q":"Ayah membeli 15 bungkus permen. Setiap bungkus berisi 4 permen. Berapa jumlah permen semuanya?","a":60,"cerita":true},{"q":"Seekor ikan turun −13 meter setiap menit selama 5 menit. Berapa perubahan posisi ikan?","a":-65,"cerita":true},{"q":"Ada 16 meja. Setiap meja memiliki 3 kursi. Berapa jumlah kursi semuanya?","a":48,"cerita":true},{"q":"Ibu membeli 7 kotak susu. Setiap kotak berisi 11 susu. Berapa jumlah susu semuanya?","a":77,"cerita":true},{"q":"Suhu kota turun −14°C setiap malam selama 2 malam. Berapa total perubahan suhu?","a":-28,"cerita":true},{"q":"Penyelam turun −10 meter setiap menit selama 8 menit. Berapa perubahan posisi penyelam?","a":-80,"cerita":true},{"q":"Ada 9 kandang kambing. Setiap kandang berisi 9 kambing. Berapa jumlah kambing semuanya?","a":81,"cerita":true},{"q":"Ayah membeli 6 dus air mineral. Setiap dus berisi 12 botol. Berapa jumlah botol semuanya?","a":72,"cerita":true},{"q":"Seekor ikan turun −17 meter setiap menit selama 3 menit. Berapa perubahan posisi ikan?","a":-51,"cerita":true},{"q":"Suhu freezer turun −15°C setiap jam selama 4 jam. Berapa total perubahan suhu?","a":-60,"cerita":true},{"q":"Ada 11 rak tas. Setiap rak berisi 6 tas. Berapa jumlah tas semuanya?","a":66,"cerita":true},{"q":"Ibu membeli 8 pak buku. Setiap pak berisi 9 buku. Berapa jumlah buku semuanya?","a":72,"cerita":true},{"q":"Penyelam turun −21 meter setiap menit selama 2 menit. Berapa perubahan posisi penyelam?","a":-42,"cerita":true},{"q":"Ada 10 kandang ayam. Setiap kandang berisi 10 ayam. Berapa jumlah ayam semuanya?","a":100,"cerita":true},{"q":"Suhu malam turun −16°C setiap hari selama 3 hari. Berapa total perubahan suhu?","a":-48,"cerita":true},{"q":"Ayah membeli 9 kotak pensil. Setiap kotak berisi 7 pensil. Berapa jumlah pensil semuanya?","a":63,"cerita":true},{"q":"Seekor ikan turun −18 meter setiap menit selama 4 menit. Berapa perubahan posisi ikan?","a":-72,"cerita":true},{"q":"Ada 12 meja. Setiap meja memiliki 5 kursi. Berapa jumlah kursi semuanya?","a":60,"cerita":true},{"q":"Suhu kota turun −20°C setiap malam selama 5 malam. Berapa total perubahan suhu?","a":-100,"cerita":true},{"q":"Ibu membeli 13 bungkus cokelat. Setiap bungkus berisi 5 cokelat. Berapa jumlah cokelat semuanya?","a":65,"cerita":true},{"q":"Penyelam turun −22 meter setiap menit selama 2 menit. Berapa perubahan posisi penyelam?","a":-44,"cerita":true},{"q":"Ada 15 rak buku. Setiap rak berisi 6 buku. Berapa jumlah buku semuanya?","a":90,"cerita":true},{"q":"Suhu freezer turun −7°C setiap jam selama 8 jam. Berapa total perubahan suhu?","a":-56,"cerita":true},{"q":"Ayah membeli 10 pak telur. Setiap pak berisi 9 telur. Berapa jumlah telur semuanya?","a":90,"cerita":true},{"q":"Seekor ikan turun −19 meter setiap menit selama 3 menit. Berapa perubahan posisi ikan?","a":-57,"cerita":true},{"q":"Ada 8 kandang kelinci. Setiap kandang berisi 11 kelinci. Berapa jumlah kelinci semuanya?","a":88,"cerita":true},{"q":"Suhu malam turun −18°C setiap hari selama 2 hari. Berapa total perubahan suhu?","a":-36,"cerita":true},{"q":"Ibu membeli 14 kotak apel. Setiap kotak berisi 4 apel. Berapa jumlah apel semuanya?","a":56,"cerita":true},{"q":"Penyelam turun −24 meter setiap menit selama 3 menit. Berapa perubahan posisi penyelam?","a":-72,"cerita":true},{"q":"Ada 9 rak sepatu. Setiap rak berisi 8 sepatu. Berapa jumlah sepatu semuanya?","a":72,"cerita":true},{"q":"Suhu kota turun −11°C setiap malam selama 6 malam. Berapa total perubahan suhu?","a":-66,"cerita":true},{"q":"Ayah membeli 12 pak susu. Setiap pak berisi 7 susu. Berapa jumlah susu semuanya?","a":84,"cerita":true},{"q":"Seekor ikan turun −25 meter setiap menit selama 2 menit. Berapa perubahan posisi ikan?","a":-50,"cerita":true},{"q":"Ada 13 kandang ayam. Setiap kandang berisi 7 ayam. Berapa jumlah ayam semuanya?","a":91,"cerita":true},{"q":"Suhu freezer turun −9°C setiap jam selama 7 jam. Berapa total perubahan suhu?","a":-63,"cerita":true},{"q":"Ibu membeli 11 kotak pensil warna. Setiap kotak berisi 6 pensil warna. Berapa jumlah semuanya?","a":66,"cerita":true},{"q":"Penyelam turun −26 meter setiap menit selama 2 menit. Berapa perubahan posisi penyelam?","a":-52,"cerita":true},{"q":"Ada 10 meja. Setiap meja memiliki 7 kursi. Berapa jumlah kursi semuanya?","a":70,"cerita":true},{"q":"Suhu malam turun −13°C setiap hari selama 5 hari. Berapa total perubahan suhu?","a":-65,"cerita":true},{"q":"Ayah membeli 8 dus minuman. Setiap dus berisi 10 botol. Berapa jumlah botol semuanya?","a":80,"cerita":true},{"q":"Seekor ikan turun −27 meter setiap menit selama 3 menit. Berapa perubahan posisi ikan?","a":-81,"cerita":true},{"q":"Ada 12 rak buku. Setiap rak berisi 8 buku. Berapa jumlah buku semuanya?","a":96,"cerita":true},{"q":"Suhu kota turun −14°C setiap malam selama 4 malam. Berapa total perubahan suhu?","a":-56,"cerita":true},{"q":"Ibu membeli 15 bungkus roti. Setiap bungkus berisi 6 roti. Berapa jumlah roti semuanya?","a":90,"cerita":true},{"q":"Penyelam turun −28 meter setiap menit selama 2 menit. Berapa perubahan posisi penyelam?","a":-56,"cerita":true},{"q":"Ada 11 kandang kambing. Setiap kandang berisi 9 kambing. Berapa jumlah kambing semuanya?","a":99,"cerita":true},{"q":"Suhu freezer turun −10°C setiap jam selama 9 jam. Berapa total perubahan suhu?","a":-90,"cerita":true},{"q":"Ayah membeli 9 kotak cokelat. Setiap kotak berisi 12 cokelat. Berapa jumlah cokelat semuanya?","a":108,"cerita":true},{"q":"Seekor ikan turun −30 meter setiap menit selama 3 menit. Berapa perubahan posisi ikan?","a":-90,"cerita":true},{"q":"Ada 14 meja. Setiap meja memiliki 6 kursi. Berapa jumlah kursi semuanya?","a":84,"cerita":true},{"q":"Suhu malam turun −12°C setiap hari selama 7 hari. Berapa total perubahan suhu?","a":-84,"cerita":true},{"q":"Ibu membeli 16 pak buku. Setiap pak berisi 5 buku. Berapa jumlah buku semuanya?","a":80,"cerita":true},{"q":"Penyelam turun −32 meter setiap menit selama 2 menit. Berapa perubahan posisi penyelam?","a":-64,"cerita":true}],"4":[{"q":"-12 ÷ 3 =","a":-4,"cerita":false},{"q":"20 ÷ (-5) =","a":-4,"cerita":false},{"q":"-18 ÷ 6 =","a":-3,"cerita":false},{"q":"16 ÷ (-4) =","a":-4,"cerita":false},{"q":"-10 ÷ 2 =","a":-5,"cerita":false},{"q":"24 ÷ (-6) =","a":-4,"cerita":false},{"q":"-14 ÷ 7 =","a":-2,"cerita":false},{"q":"30 ÷ (-3) =","a":-10,"cerita":false},{"q":"-21 ÷ 3 =","a":-7,"cerita":false},{"q":"40 ÷ (-8) =","a":-5,"cerita":false},{"q":"-16 ÷ 4 =","a":-4,"cerita":false},{"q":"18 ÷ (-6) =","a":-3,"cerita":false},{"q":"-25 ÷ 5 =","a":-5,"cerita":false},{"q":"12 ÷ (-3) =","a":-4,"cerita":false},{"q":"-36 ÷ 6 =","a":-6,"cerita":false},{"q":"28 ÷ (-7) =","a":-4,"cerita":false},{"q":"-20 ÷ 4 =","a":-5,"cerita":false},{"q":"45 ÷ (-5) =","a":-9,"cerita":false},{"q":"-32 ÷ 8 =","a":-4,"cerita":false},{"q":"27 ÷ (-9) =","a":-3,"cerita":false},{"q":"-9 ÷ 3 =","a":-3,"cerita":false},{"q":"50 ÷ (-10) =","a":-5,"cerita":false},{"q":"-48 ÷ 6 =","a":-8,"cerita":false},{"q":"21 ÷ (-7) =","a":-3,"cerita":false},{"q":"-30 ÷ 5 =","a":-6,"cerita":false},{"q":"14 ÷ (-2) =","a":-7,"cerita":false},{"q":"-24 ÷ 4 =","a":-6,"cerita":false},{"q":"36 ÷ (-6) =","a":-6,"cerita":false},{"q":"-40 ÷ 5 =","a":-8,"cerita":false},{"q":"63 ÷ (-9) =","a":-7,"cerita":false},{"q":"-15 ÷ 3 =","a":-5,"cerita":false},{"q":"72 ÷ (-8) =","a":-9,"cerita":false},{"q":"-56 ÷ 7 =","a":-8,"cerita":false},{"q":"18 ÷ (-2) =","a":-9,"cerita":false},{"q":"-27 ÷ 9 =","a":-3,"cerita":false},{"q":"60 ÷ (-6) =","a":-10,"cerita":false},{"q":"-64 ÷ 8 =","a":-8,"cerita":false},{"q":"35 ÷ (-5) =","a":-7,"cerita":false},{"q":"-42 ÷ 6 =","a":-7,"cerita":false},{"q":"90 ÷ (-10) =","a":-9,"cerita":false},{"q":"-8 ÷ 2 =","a":-4,"cerita":false},{"q":"54 ÷ (-6) =","a":-9,"cerita":false},{"q":"-49 ÷ 7 =","a":-7,"cerita":false},{"q":"24 ÷ (-4) =","a":-6,"cerita":false},{"q":"-66 ÷ 6 =","a":-11,"cerita":false},{"q":"80 ÷ (-8) =","a":-10,"cerita":false},{"q":"-18 ÷ 2 =","a":-9,"cerita":false},{"q":"44 ÷ (-4) =","a":-11,"cerita":false},{"q":"-70 ÷ 7 =","a":-10,"cerita":false},{"q":"100 ÷ (-10) =","a":-10,"cerita":false},{"q":"(-6) ÷ (-2) = …","a":3,"cerita":false},{"q":"(-8) ÷ (-4) = …","a":2,"cerita":false},{"q":"(-9) ÷ (-3) = …","a":3,"cerita":false},{"q":"(-12) ÷ (-6) = …","a":2,"cerita":false},{"q":"(-15) ÷ (-5) = …","a":3,"cerita":false},{"q":"(-16) ÷ (-8) = …","a":2,"cerita":false},{"q":"(-18) ÷ (-9) = …","a":2,"cerita":false},{"q":"(-20) ÷ (-4) = …","a":5,"cerita":false},{"q":"(-21) ÷ (-7) = …","a":3,"cerita":false},{"q":"(-24) ÷ (-6) = …","a":4,"cerita":false},{"q":"(-27) ÷ (-3) = …","a":9,"cerita":false},{"q":"(-30) ÷ (-5) = …","a":6,"cerita":false},{"q":"(-32) ÷ (-8) = …","a":4,"cerita":false},{"q":"(-36) ÷ (-9) = …","a":4,"cerita":false},{"q":"(-40) ÷ (-10) = …","a":4,"cerita":false},{"q":"(-42) ÷ (-7) = …","a":6,"cerita":false},{"q":"(-45) ÷ (-9) = …","a":5,"cerita":false},{"q":"(-48) ÷ (-6) = …","a":8,"cerita":false},{"q":"(-49) ÷ (-7) = …","a":7,"cerita":false},{"q":"(-50) ÷ (-5) = …","a":10,"cerita":false},{"q":"Ibu memiliki 24 kue dan akan membagikannya sama rata kepada 6 anak. Berapa kue yang diterima setiap anak?","a":4,"cerita":true},{"q":"Sebuah kelas memiliki 36 buku yang akan dibagikan kepada 9 siswa secara merata. Berapa buku yang diterima setiap siswa?","a":4,"cerita":true},{"q":"Pak Andi memanen 45 buah mangga dan memasukkannya ke dalam 5 keranjang sama banyak. Berapa isi setiap keranjang?","a":9,"cerita":true},{"q":"Sebuah toko memiliki 64 pensil yang dikemas dalam 8 kotak sama rata. Berapa pensil tiap kotak?","a":8,"cerita":true},{"q":"100 permen dibagikan kepada 20 anak sama banyak. Berapa permen yang diterima setiap anak?","a":5,"cerita":true},{"q":"Suhu di kota A adalah -20°C. Perubahan suhu terjadi secara bertahap selama 4 jam dengan penurunan yang sama setiap jam. Berapa perubahan suhu tiap jam?","a":-5,"cerita":true},{"q":"Sebuah kapal selam berada di kedalaman -60 meter dan naik secara bertahap selama 6 menit dengan perubahan yang sama setiap menit. Berapa perubahan tiap menit?","a":10,"cerita":true},{"q":"Utang Rp80.000 akan dibayar selama 4 bulan dengan jumlah sama. Berapa pengurangan utang tiap bulan?","a":-20000,"cerita":true},{"q":"Sebuah lift berada di lantai -15 dan turun lagi 3 lantai dengan jarak sama tiap tahap. Berapa perubahan tiap tahap?","a":-1,"cerita":true},{"q":"Kerugian perusahaan sebesar Rp100 juta dibagi rata ke dalam 5 cabang. Berapa kerugian tiap cabang?","a":-20,"cerita":true},{"q":"Suhu turun -24°C dalam waktu -6 jam (artinya dihitung mundur 6 jam). Berapa perubahan suhu tiap jam?","a":4,"cerita":true},{"q":"Sebuah perusahaan mengalami kerugian -120 juta selama -10 bulan yang lalu. Berapa rata-rata kerugian per bulan?","a":12,"cerita":true},{"q":"Kapal selam berada di -90 meter dan dihitung dari -9 menit sebelumnya. Berapa perubahan rata-rata per menit?","a":10,"cerita":true},{"q":"Sebuah utang -150.000 dicatat selama -5 bulan terakhir. Berapa rata-rata perubahan tiap bulan?","a":30000,"cerita":true},{"q":"Penurunan suhu -48°C terjadi selama -8 jam yang lalu. Berapa perubahan suhu tiap jam?","a":6,"cerita":true},{"q":"Ibu memiliki 48 jeruk dan membagikannya kepada 6 anak sama banyak. Berapa jeruk setiap anak?","a":8,"cerita":true},{"q":"Suhu turun −24°C selama 6 jam secara sama rata. Berapa perubahan suhu tiap jam?","a":-4,"cerita":true},{"q":"Ayah memiliki 72 apel yang dimasukkan ke 8 keranjang sama banyak. Berapa apel tiap keranjang?","a":9,"cerita":true},{"q":"Penyelam berada di −36 meter dan naik dalam 6 tahap sama besar. Berapa perubahan tiap tahap?","a":-6,"cerita":true},{"q":"Rina membagikan 63 permen kepada 9 teman sama banyak. Berapa permen tiap teman?","a":7,"cerita":true},{"q":"Suhu freezer berubah −40°C selama 5 jam. Berapa perubahan suhu tiap jam?","a":-8,"cerita":true},{"q":"Toko memiliki 90 buku yang disusun ke 10 rak sama banyak. Berapa buku tiap rak?","a":9,"cerita":true},{"q":"Seekor ikan turun −45 meter dalam 5 tahap sama besar. Berapa perubahan tiap tahap?","a":-9,"cerita":true},{"q":"Dani membagikan 56 pensil kepada 7 siswa sama banyak. Berapa pensil tiap siswa?","a":8,"cerita":true},{"q":"Suhu malam berubah −63°C selama 7 malam. Berapa perubahan suhu tiap malam?","a":-9,"cerita":true},{"q":"Ayah memiliki 84 telur dan membagikannya ke 12 wadah sama banyak. Berapa telur tiap wadah?","a":7,"cerita":true},{"q":"Penyelam berada di −48 meter dan naik dalam 6 tahap sama besar. Berapa perubahan tiap tahap?","a":-8,"cerita":true},{"q":"Rina membagikan 64 cokelat kepada 8 teman sama banyak. Berapa cokelat tiap teman?","a":8,"cerita":true},{"q":"Suhu kota berubah −30°C selama 5 hari. Berapa perubahan suhu tiap hari?","a":-6,"cerita":true},{"q":"Toko memiliki 96 buku yang disusun ke 12 rak sama banyak. Berapa buku tiap rak?","a":8,"cerita":true},{"q":"Seekor ikan turun −54 meter dalam 6 tahap sama besar. Berapa perubahan tiap tahap?","a":-9,"cerita":true},{"q":"Dani membagikan 81 buku kepada 9 siswa sama banyak. Berapa buku tiap siswa?","a":9,"cerita":true},{"q":"Suhu freezer berubah −56°C selama 7 jam. Berapa perubahan suhu tiap jam?","a":-8,"cerita":true},{"q":"Ayah memiliki 100 apel dan membagikannya kepada 10 anak sama banyak. Berapa apel tiap anak?","a":10,"cerita":true},{"q":"Penyelam berada di −72 meter dan naik dalam 8 tahap sama besar. Berapa perubahan tiap tahap?","a":-9,"cerita":true},{"q":"Rina membagikan 88 stiker kepada 11 teman sama banyak. Berapa stiker tiap teman?","a":8,"cerita":true},{"q":"Suhu malam berubah −18°C selama 3 malam. Berapa perubahan suhu tiap malam?","a":-6,"cerita":true},{"q":"Toko memiliki 77 buku yang disusun ke 11 rak sama banyak. Berapa buku tiap rak?","a":7,"cerita":true},{"q":"Seekor ikan turun −64 meter dalam 8 tahap sama besar. Berapa perubahan tiap tahap?","a":-8,"cerita":true},{"q":"Dani membagikan 108 pensil kepada 12 siswa sama banyak. Berapa pensil tiap siswa?","a":9,"cerita":true},{"q":"Suhu kota berubah −45°C selama 5 hari. Berapa perubahan suhu tiap hari?","a":-9,"cerita":true},{"q":"Ayah memiliki 66 jeruk dan membagikannya kepada 6 anak sama banyak. Berapa jeruk tiap anak?","a":11,"cerita":true},{"q":"Penyelam berada di −32 meter dan naik dalam 8 tahap sama besar. Berapa perubahan tiap tahap?","a":-4,"cerita":true},{"q":"Rina membagikan 120 roti kepada 12 teman sama banyak. Berapa roti tiap teman?","a":10,"cerita":true},{"q":"Suhu freezer berubah −80°C selama 10 jam. Berapa perubahan suhu tiap jam?","a":-8,"cerita":true},{"q":"Toko memiliki 99 buku yang disusun ke 11 rak sama banyak. Berapa buku tiap rak?","a":9,"cerita":true},{"q":"Seekor ikan turun −27 meter dalam 9 tahap sama besar. Berapa perubahan tiap tahap?","a":-3,"cerita":true},{"q":"Dani membagikan 132 buku kepada 12 siswa sama banyak. Berapa buku tiap siswa?","a":11,"cerita":true},{"q":"Suhu malam berubah −72°C selama 8 malam. Berapa perubahan suhu tiap malam?","a":-9,"cerita":true},{"q":"Ayah memiliki 110 apel dan membagikannya kepada 11 anak sama banyak. Berapa apel tiap anak?","a":10,"cerita":true},{"q":"Ibu memiliki 84 permen dan membagikannya kepada 7 anak sama banyak. Berapa permen tiap anak?","a":12,"cerita":true},{"q":"Suhu kota berubah −96°C selama 12 hari. Berapa perubahan suhu tiap hari?","a":-8,"cerita":true},{"q":"Toko memiliki 144 buku yang disusun ke 12 rak sama banyak. Berapa buku tiap rak?","a":12,"cerita":true},{"q":"Penyelam berada di −90 meter dan naik dalam 9 tahap sama besar. Berapa perubahan tiap tahap?","a":-10,"cerita":true},{"q":"Rina membagikan 75 cokelat kepada 5 teman sama banyak. Berapa cokelat tiap teman?","a":15,"cerita":true},{"q":"Suhu freezer berubah −42°C selama 6 jam. Berapa perubahan suhu tiap jam?","a":-7,"cerita":true},{"q":"Dani membagikan 98 pensil kepada 14 siswa sama banyak. Berapa pensil tiap siswa?","a":7,"cerita":true},{"q":"Seekor ikan turun −81 meter dalam 9 tahap sama besar. Berapa perubahan tiap tahap?","a":-9,"cerita":true},{"q":"Ayah memiliki 126 apel dan membagikannya kepada 9 anak sama banyak. Berapa apel tiap anak?","a":14,"cerita":true},{"q":"Suhu malam berubah −54°C selama 6 malam. Berapa perubahan suhu tiap malam?","a":-9,"cerita":true},{"q":"Toko memiliki 112 buku yang disusun ke 14 rak sama banyak. Berapa buku tiap rak?","a":8,"cerita":true},{"q":"Penyelam berada di −100 meter dan naik dalam 10 tahap sama besar. Berapa perubahan tiap tahap?","a":-10,"cerita":true},{"q":"Rina membagikan 91 stiker kepada 13 teman sama banyak. Berapa stiker tiap teman?","a":7,"cerita":true},{"q":"Suhu kota berubah −70°C selama 7 hari. Berapa perubahan suhu tiap hari?","a":-10,"cerita":true},{"q":"Dani membagikan 150 buku kepada 15 siswa sama banyak. Berapa buku tiap siswa?","a":10,"cerita":true},{"q":"Ayah memiliki 72 jeruk dan membagikannya kepada 9 anak sama banyak. Berapa jeruk tiap anak?","a":8,"cerita":true},{"q":"Seekor ikan turun −48 meter dalam 6 tahap sama besar. Berapa perubahan tiap tahap?","a":-8,"cerita":true},{"q":"Toko memiliki 156 pensil yang disusun ke 12 kotak sama banyak. Berapa pensil tiap kotak?","a":13,"cerita":true},{"q":"Suhu freezer berubah −88°C selama 11 jam. Berapa perubahan suhu tiap jam?","a":-8,"cerita":true},{"q":"Rina membagikan 104 cokelat kepada 13 teman sama banyak. Berapa cokelat tiap teman?","a":8,"cerita":true},{"q":"Penyelam berada di −63 meter dan naik dalam 7 tahap sama besar. Berapa perubahan tiap tahap?","a":-9,"cerita":true},{"q":"Dani membagikan 96 buku kepada 8 siswa sama banyak. Berapa buku tiap siswa?","a":12,"cerita":true},{"q":"Suhu malam berubah −99°C selama 9 malam. Berapa perubahan suhu tiap malam?","a":-11,"cerita":true},{"q":"Ayah memiliki 135 apel dan membagikannya kepada 15 anak sama banyak. Berapa apel tiap anak?","a":9,"cerita":true},{"q":"Seekor ikan turun −56 meter dalam 7 tahap sama besar. Berapa perubahan tiap tahap?","a":-8,"cerita":true},{"q":"Toko memiliki 128 buku yang disusun ke 16 rak sama banyak. Berapa buku tiap rak?","a":8,"cerita":true},{"q":"Suhu kota berubah −84°C selama 12 hari. Berapa perubahan suhu tiap hari?","a":-7,"cerita":true},{"q":"Rina membagikan 121 stiker kepada 11 teman sama banyak. Berapa stiker tiap teman?","a":11,"cerita":true},{"q":"Penyelam berada di −44 meter dan naik dalam 4 tahap sama besar. Berapa perubahan tiap tahap?","a":-11,"cerita":true},{"q":"Dani membagikan 160 pensil kepada 16 siswa sama banyak. Berapa pensil tiap siswa?","a":10,"cerita":true},{"q":"Suhu freezer berubah −36°C selama 4 jam. Berapa perubahan suhu tiap jam?","a":-9,"cerita":true},{"q":"Ayah memiliki 144 apel dan membagikannya kepada 12 anak sama banyak. Berapa apel tiap anak?","a":12,"cerita":true},{"q":"Seekor ikan turun −60 meter dalam 5 tahap sama besar. Berapa perubahan tiap tahap?","a":-12,"cerita":true},{"q":"Toko memiliki 117 buku yang disusun ke 9 rak sama banyak. Berapa buku tiap rak?","a":13,"cerita":true},{"q":"Suhu malam berubah −108°C selama 12 malam. Berapa perubahan suhu tiap malam?","a":-9,"cerita":true},{"q":"Rina membagikan 140 roti kepada 14 teman sama banyak. Berapa roti tiap teman?","a":10,"cerita":true},{"q":"Penyelam berada di −84 meter dan naik dalam 7 tahap sama besar. Berapa perubahan tiap tahap?","a":-12,"cerita":true},{"q":"Dani membagikan 180 buku kepada 15 siswa sama banyak. Berapa buku tiap siswa?","a":12,"cerita":true},{"q":"Suhu kota berubah −52°C selama 4 hari. Berapa perubahan suhu tiap hari?","a":-13,"cerita":true},{"q":"Ayah memiliki 154 jeruk dan membagikannya kepada 11 anak sama banyak. Berapa jeruk tiap anak?","a":14,"cerita":true},{"q":"Seekor ikan turun −72 meter dalam 8 tahap sama besar. Berapa perubahan tiap tahap?","a":-9,"cerita":true},{"q":"Toko memiliki 169 buku yang disusun ke 13 rak sama banyak. Berapa buku tiap rak?","a":13,"cerita":true},{"q":"Suhu freezer berubah −65°C selama 5 jam. Berapa perubahan suhu tiap jam?","a":-13,"cerita":true},{"q":"Rina membagikan 132 cokelat kepada 11 teman sama banyak. Berapa cokelat tiap teman?","a":12,"cerita":true},{"q":"Penyelam berada di −96 meter dan naik dalam 12 tahap sama besar. Berapa perubahan tiap tahap?","a":-8,"cerita":true},{"q":"Dani membagikan 175 pensil kepada 25 siswa sama banyak. Berapa pensil tiap siswa?","a":7,"cerita":true},{"q":"Suhu malam berubah −78°C selama 6 malam. Berapa perubahan suhu tiap malam?","a":-13,"cerita":true},{"q":"Ayah memiliki 200 apel dan membagikannya kepada 20 anak sama banyak. Berapa apel tiap anak?","a":10,"cerita":true},{"q":"Seekor ikan turun −90 meter dalam 10 tahap sama besar. Berapa perubahan tiap tahap?","a":-9,"cerita":true},{"q":"Toko memiliki 182 buku yang disusun ke 14 rak sama banyak. Berapa buku tiap rak?","a":13,"cerita":true},{"q":"Suhu kota berubah −91°C selama 7 hari. Berapa perubahan suhu tiap hari?","a":-13,"cerita":true},{"q":"Rina membagikan 168 stiker kepada 14 teman sama banyak. Berapa stiker tiap teman?","a":12,"cerita":true},{"q":"Penyelam berada di −108 meter dan naik dalam 9 tahap sama besar. Berapa perubahan tiap tahap?","a":-12,"cerita":true},{"q":"Dani membagikan 156 buku kepada 13 siswa sama banyak. Berapa buku tiap siswa?","a":12,"cerita":true},{"q":"Suhu freezer berubah −120°C selama 12 jam. Berapa perubahan suhu tiap jam?","a":-10,"cerita":true},{"q":"Ayah memiliki 176 jeruk dan membagikannya kepada 16 anak sama banyak. Berapa jeruk tiap anak?","a":11,"cerita":true},{"q":"Seekor ikan turun −132 meter dalam 12 tahap sama besar. Berapa perubahan tiap tahap?","a":-11,"cerita":true},{"q":"Toko memiliki 195 buku yang disusun ke 15 rak sama banyak. Berapa buku tiap rak?","a":13,"cerita":true},{"q":"Suhu malam berubah −144°C selama 12 malam. Berapa perubahan suhu tiap malam?","a":-12,"cerita":true},{"q":"Rina membagikan 210 roti kepada 15 teman sama banyak. Berapa roti tiap teman?","a":14,"cerita":true},{"q":"Penyelam berada di −150 meter dan naik dalam 15 tahap sama besar. Berapa perubahan tiap tahap?","a":-10,"cerita":true},{"q":"Dani membagikan 224 pensil kepada 16 siswa sama banyak. Berapa pensil tiap siswa?","a":14,"cerita":true},{"q":"Suhu kota berubah −169°C selama 13 hari. Berapa perubahan suhu tiap hari?","a":-13,"cerita":true},{"q":"Ayah memiliki 240 apel dan membagikannya kepada 20 anak sama banyak. Berapa apel tiap anak?","a":12,"cerita":true},{"q":"Seekor ikan turun −160 meter dalam 16 tahap sama besar. Berapa perubahan tiap tahap?","a":-10,"cerita":true}]}
+;
+// =====================
+// INIT
+// =====================
+// =====================
+// BACKGROUND MUSIC (Web Audio API)
+// =====================
+let bgmCtx=null,bgmNodes=[],bgmPlaying=false,bgmEnabled=true;
+const bgmMelody=[
+  {f:523.25,d:0.15},{f:587.33,d:0.15},{f:659.26,d:0.15},{f:783.99,d:0.15},
+  {f:659.26,d:0.15},{f:587.33,d:0.15},{f:523.25,d:0.30},{f:0,d:0.10},
+  {f:587.33,d:0.15},{f:659.26,d:0.15},{f:783.99,d:0.15},{f:880.00,d:0.15},
+  {f:783.99,d:0.15},{f:659.26,d:0.15},{f:587.33,d:0.30},{f:0,d:0.10},
+  {f:659.26,d:0.15},{f:783.99,d:0.15},{f:880.00,d:0.15},{f:1046.5,d:0.15},
+  {f:880.00,d:0.15},{f:783.99,d:0.15},{f:659.26,d:0.30},{f:0,d:0.10},
+  {f:523.25,d:0.15},{f:659.26,d:0.15},{f:783.99,d:0.15},{f:659.26,d:0.15},
+  {f:587.33,d:0.15},{f:523.25,d:0.15},{f:392.00,d:0.30},{f:0,d:0.15},
+  {f:392.00,d:0.15},{f:523.25,d:0.15},{f:587.33,d:0.15},{f:659.26,d:0.15},
+  {f:783.99,d:0.30},{f:0,d:0.10},{f:783.99,d:0.15},{f:880.00,d:0.15},
+  {f:783.99,d:0.15},{f:659.26,d:0.15},{f:587.33,d:0.30},{f:0,d:0.10},
+  {f:523.25,d:0.15},{f:587.33,d:0.15},{f:659.26,d:0.30},{f:783.99,d:0.30},
+  {f:659.26,d:0.15},{f:587.33,d:0.15},{f:523.25,d:0.60},{f:0,d:0.20},
+];
+const bgmBass=[
+  {f:130.81,d:0.5},{f:146.83,d:0.5},{f:164.81,d:0.5},{f:196.00,d:0.5},
+  {f:164.81,d:0.5},{f:146.83,d:0.5},{f:130.81,d:0.5},{f:98.00,d:0.5},
+];
+let bgmMelIdx=0,bgmBassIdx=0,bgmMelTimer=null,bgmBassTimer=null;
+
+function getBgmCtx(){
+  if(!bgmCtx)bgmCtx=new(window.AudioContext||window.webkitAudioContext)();
+  return bgmCtx;
+}
+function playBgmNote(freq,dur,vol,type,delay){
+  if(!bgmEnabled||freq===0)return;
+  try{
+    const ac=getBgmCtx();
+    const osc=ac.createOscillator();
+    const gain=ac.createGain();
+    const filter=ac.createBiquadFilter();
+    filter.type='lowpass';filter.frequency.value=2200;
+    osc.type=type||'square';
+    osc.frequency.setValueAtTime(freq,ac.currentTime+delay);
+    gain.gain.setValueAtTime(0,ac.currentTime+delay);
+    gain.gain.linearRampToValueAtTime(vol,ac.currentTime+delay+0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+delay+dur*0.92);
+    osc.connect(filter);filter.connect(gain);gain.connect(ac.destination);
+    osc.start(ac.currentTime+delay);
+    osc.stop(ac.currentTime+delay+dur);
+    bgmNodes.push(osc);
+    setTimeout(()=>{bgmNodes=bgmNodes.filter(n=>n!==osc);},(delay+dur)*1000+100);
+  }catch(e){}
+}
+function scheduleMelody(){
+  if(!bgmEnabled||!bgmPlaying)return;
+  const note=bgmMelody[bgmMelIdx%bgmMelody.length];
+  bgmMelIdx++;
+  if(note.f>0)playBgmNote(note.f,note.d,0.07,'square',0);
+  bgmMelTimer=setTimeout(scheduleMelody,note.d*1000);
+}
+function scheduleBass(){
+  if(!bgmEnabled||!bgmPlaying)return;
+  const note=bgmBass[bgmBassIdx%bgmBass.length];
+  bgmBassIdx++;
+  if(note.f>0)playBgmNote(note.f,note.d*0.8,0.055,'triangle',0);
+  bgmBassTimer=setTimeout(scheduleBass,note.d*1000);
+}
+function scheduleHihat(){
+  if(!bgmEnabled||!bgmPlaying)return;
+  try{
+    const ac=getBgmCtx();
+    const buf=ac.createBuffer(1,ac.sampleRate*0.05,ac.sampleRate);
+    const data=buf.getChannelData(0);
+    for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/data.length,3);
+    const src=ac.createBufferSource();
+    const gain=ac.createGain();
+    const filter=ac.createBiquadFilter();
+    filter.type='highpass';filter.frequency.value=8000;
+    gain.gain.setValueAtTime(0.04,ac.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.05);
+    src.buffer=buf;src.connect(filter);filter.connect(gain);gain.connect(ac.destination);
+    src.start();src.stop(ac.currentTime+0.06);
+  }catch(e){}
+  if(bgmPlaying&&bgmEnabled)setTimeout(scheduleHihat,250);
+}
+function startBGM(){
+  if(bgmPlaying)return;
+  try{getBgmCtx().resume();}catch(e){}
+  bgmPlaying=true;
+  bgmMelIdx=0;bgmBassIdx=0;
+  scheduleMelody();
+  scheduleBass();
+  scheduleHihat();
+}
+function stopBGM(){
+  bgmPlaying=false;
+  clearTimeout(bgmMelTimer);clearTimeout(bgmBassTimer);
+  bgmNodes.forEach(n=>{try{n.stop();}catch(e){}});
+  bgmNodes=[];
+}
+
+// =====================
+// MENU BGM
+// =====================
+let menuBgmPlaying=false,menuBgmEnabled=true;
+let menuMelTimer=null,menuBassTimer=null,menuHihatTimer=null;
+const menuMelody=[
+  {f:523.25,d:0.4},{f:659.26,d:0.4},{f:783.99,d:0.4},{f:659.26,d:0.4},
+  {f:587.33,d:0.4},{f:523.25,d:0.6},{f:0,d:0.2},
+  {f:392.00,d:0.4},{f:523.25,d:0.4},{f:659.26,d:0.4},{f:587.33,d:0.4},
+  {f:523.25,d:0.6},{f:0,d:0.2},
+  {f:659.26,d:0.4},{f:783.99,d:0.4},{f:880.00,d:0.4},{f:783.99,d:0.4},
+  {f:659.26,d:0.4},{f:587.33,d:0.6},{f:0,d:0.2},
+  {f:523.25,d:0.4},{f:587.33,d:0.4},{f:659.26,d:0.4},{f:523.25,d:0.8},{f:0,d:0.3},
+];
+const menuBass=[
+  {f:130.81,d:0.8},{f:146.83,d:0.8},{f:164.81,d:0.8},{f:130.81,d:0.8},
+  {f:98.00,d:0.8},{f:130.81,d:0.8},{f:146.83,d:0.8},{f:130.81,d:0.8},
+];
+let menuMelIdx=0,menuBassIdx=0;
+
+function playMenuNote(freq,dur,vol,type,delay){
+  if(!menuBgmEnabled||freq===0)return;
+  try{
+    const ac=getBgmCtx();
+    const osc=ac.createOscillator();
+    const gain=ac.createGain();
+    const filter=ac.createBiquadFilter();
+    filter.type='lowpass';filter.frequency.value=1800;
+    osc.type=type||'triangle';
+    osc.frequency.setValueAtTime(freq,ac.currentTime+delay);
+    gain.gain.setValueAtTime(0,ac.currentTime+delay);
+    gain.gain.linearRampToValueAtTime(vol,ac.currentTime+delay+0.04);
+    gain.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+delay+dur*0.88);
+    osc.connect(filter);filter.connect(gain);gain.connect(ac.destination);
+    osc.start(ac.currentTime+delay);
+    osc.stop(ac.currentTime+delay+dur);
+  }catch(e){}
+}
+function scheduleMenuMelody(){
+  if(!menuBgmEnabled||!menuBgmPlaying)return;
+  const note=menuMelody[menuMelIdx%menuMelody.length];
+  menuMelIdx++;
+  if(note.f>0)playMenuNote(note.f,note.d,0.06,'sine',0);
+  menuMelTimer=setTimeout(scheduleMenuMelody,note.d*1000);
+}
+function scheduleMenuBass(){
+  if(!menuBgmEnabled||!menuBgmPlaying)return;
+  const note=menuBass[menuBassIdx%menuBass.length];
+  menuBassIdx++;
+  if(note.f>0)playMenuNote(note.f,note.d*0.7,0.04,'triangle',0);
+  menuBassTimer=setTimeout(scheduleMenuBass,note.d*1000);
+}
+function scheduleMenuChime(){
+  if(!menuBgmEnabled||!menuBgmPlaying)return;
+  const chimeNotes=[1046.5,1318.5,1568.0,1046.5];
+  const cn=chimeNotes[Math.floor(Math.random()*chimeNotes.length)];
+  playMenuNote(cn,0.3,0.025,'sine',0);
+  menuHihatTimer=setTimeout(scheduleMenuChime,600+Math.random()*400);
+}
+function startMenuBGM(){
+  if(menuBgmPlaying)return;
+  try{getBgmCtx().resume();}catch(e){}
+  menuBgmPlaying=true;
+  menuMelIdx=0;menuBassIdx=0;
+  scheduleMenuMelody();
+  scheduleMenuBass();
+  scheduleMenuChime();
+}
+function stopMenuBGM(){
+  menuBgmPlaying=false;
+  clearTimeout(menuMelTimer);clearTimeout(menuBassTimer);clearTimeout(menuHihatTimer);
+}
+
+// =====================
+// TOGGLE BGM
+// =====================
+function toggleBGM(){
+  bgmEnabled=!bgmEnabled;
+  menuBgmEnabled=bgmEnabled;
+  localStorage.setItem('mb_bgm',bgmEnabled?'1':'0');
+  const btn=document.getElementById('bgmToggleBtn');
+  if(btn)btn.textContent=bgmEnabled?'🎵':'🔇';
+  if(!bgmEnabled){stopBGM();stopMenuBGM();}
+  else if(document.getElementById('game').classList.contains('active'))startBGM();
+  else startMenuBGM();
+}
+(function(){const v=localStorage.getItem('mb_bgm');if(v==='0')bgmEnabled=false;})();
+
+// =====================
+// SPLASH JINGLE
+// =====================
+function playSplashJingle(){
+  try{
+    const ac=getBgmCtx();
+    const notes=[{f:261.63,t:0},{f:329.63,t:0.18},{f:392.00,t:0.36},{f:523.25,t:0.54},{f:659.26,t:0.72},{f:783.99,t:0.92}];
+    notes.forEach(({f,t})=>{
+      const osc=ac.createOscillator();
+      const gain=ac.createGain();
+      osc.type='triangle';osc.frequency.value=f;
+      gain.gain.setValueAtTime(0,ac.currentTime+t);
+      gain.gain.linearRampToValueAtTime(0.10,ac.currentTime+t+0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+t+0.35);
+      osc.connect(gain);gain.connect(ac.destination);
+      osc.start(ac.currentTime+t);osc.stop(ac.currentTime+t+0.4);
+    });
+    [523.25,659.26,783.99].forEach((f,i)=>{
+      const osc=ac.createOscillator();
+      const gain=ac.createGain();
+      osc.type='sine';osc.frequency.value=f;
+      gain.gain.setValueAtTime(0,ac.currentTime+1.3);
+      gain.gain.linearRampToValueAtTime(0.055,ac.currentTime+1.5);
+      gain.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+2.2);
+      osc.connect(gain);gain.connect(ac.destination);
+      osc.start(ac.currentTime+1.3);osc.stop(ac.currentTime+2.3);
+    });
+  }catch(e){}
+}
+
+// =====================
+// INIT BGM
+// =====================
+window.addEventListener('load',()=>{
+  // JS loading bar - paling reliable semua browser
+  var bar=document.getElementById('splashBar');
+  var pct=0;
+  var barTimer=setInterval(function(){
+    pct+=100/90; // naik ~100% dalam ~1.8 detik (interval 20ms)
+    if(pct>=100){pct=100;clearInterval(barTimer);}
+    if(bar)bar.style.width=pct+'%';
+  },20);
+
+  let jinglePlayed=false;
+  let menuStarted=false;
+
+  function tryPlayJingle(){
+    if(jinglePlayed)return;jinglePlayed=true;
+    try{getBgmCtx().resume().then(()=>playSplashJingle());}catch(e){}
+  }
+  function tryStartMenuBGM(){
+    if(!menuStarted&&bgmEnabled){menuStarted=true;startMenuBGM();}
+  }
+
+  // Coba autoplay langsung tanpa tunggu interaksi
+  function autoPlayAudio(){
+    try{
+      const ctx=getBgmCtx();
+      ctx.resume().then(()=>{tryPlayJingle();}).catch(()=>{});
+    }catch(e){}
+  }
+  autoPlayAudio();
+  setTimeout(autoPlayAudio,50);
+  setTimeout(autoPlayAudio,200);
+
+  // Fallback jika browser masih blokir, unlock saat interaksi pertama
+  const autoUnlock=()=>{autoPlayAudio();tryStartMenuBGM();};
+  document.addEventListener('touchstart',autoUnlock,{once:true,passive:true});
+  document.addEventListener('pointerdown',autoUnlock,{once:true,passive:true});
+  document.addEventListener('click',autoUnlock,{once:true});
+
+  setTimeout(()=>{
+    document.getElementById('splash').classList.remove('active');
+    menuEl.classList.add('active');
+    updateXPBar();updateBestScores();renderAchievements();
+    const saved=localStorage.getItem('mb_name');
+    if(saved)nama.value=saved;
+    nama.addEventListener('input',()=>localStorage.setItem('mb_name',nama.value));
+    const bgmBtn=document.getElementById('bgmToggleBtn');
+    if(bgmBtn)bgmBtn.textContent=bgmEnabled?'🎵':'🔇';
+    tryStartMenuBGM();
+    setTimeout(()=>{
+      try{getBgmCtx().resume().then(()=>{tryStartMenuBGM();});}catch(e){}
+    },100);
+  },2000);
+});
+</script>
+
+<script>
+// MOBILE FIXES
+(function(){
+  // Cegah double-tap zoom iOS
+  var lt=0;
+  document.addEventListener('touchend',function(e){
+    var n=Date.now();if(n-lt<=280){e.preventDefault();}lt=n;
+  },{passive:false});
+  // Cegah pull-to-refresh Android, tapi izinkan scroll di dalam modal/details
+  document.addEventListener('touchmove',function(e){
+    // Cek apakah touch ada di dalam elemen yang scrollable
+    var el=e.target;
+    var isScrollable=false;
+    while(el&&el!==document.body){
+      var style=window.getComputedStyle(el);
+      var overflowY=style.overflowY;
+      if((overflowY==='auto'||overflowY==='scroll')&&el.scrollHeight>el.clientHeight){
+        isScrollable=true;break;
+      }
+      el=el.parentElement;
+    }
+    if(!isScrollable)e.preventDefault();
+  },{passive:false});
+  // AudioContext resume saat tab kembali aktif
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible'){
+      try{if(typeof bgmCtx!=='undefined'&&bgmCtx&&bgmCtx.state==='suspended')bgmCtx.resume();}catch(e){}
+      try{if(typeof audioCtx!=='undefined'&&audioCtx&&audioCtx.state==='suspended')audioCtx.resume();}catch(e){}
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
